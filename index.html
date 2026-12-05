@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="versione.js"></script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<meta name="color-scheme" content="light dark">
+<script>try{var u=JSON.parse(localStorage.getItem('pianificatore_orario_ui'));if(u&&u.tema&&u.tema!=='auto')document.documentElement.setAttribute('data-theme',u.tema==='scuro'?'dark':'light')}catch(e){}</script>
+<title>Pianificatore Orario</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/icona-192.png">
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --field:#f8fafc; --accent:#2563eb; --btn:#2563eb; --hdr:#2563eb; --restbg:#f1f5f9;
+  --focus:color-mix(in srgb,var(--accent) 22%,transparent);
+  --okbg:#dcfce7; --okfg:#15803d; --warnbg:#fee2e2; --warnfg:#b91c1c; --midbg:#fef3c7; --midfg:#a16207;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]){
+    --bg:#0b1220; --card:#131c2e; --ink:#e6ebf5; --muted:#94a3b8; --line:#27324a;
+    --field:#1a2438; --restbg:#0f1726;
+    --okbg:#14532d; --okfg:#86efac; --warnbg:#7f1d1d; --warnfg:#fecaca; --midbg:#78350f; --midfg:#fde68a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1220; --card:#131c2e; --ink:#e6ebf5; --muted:#94a3b8; --line:#27324a;
+  --field:#1a2438; --restbg:#0f1726;
+  --okbg:#14532d; --okfg:#86efac; --warnbg:#7f1d1d; --warnfg:#fecaca; --midbg:#78350f; --midfg:#fde68a;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.45;
+}
+.app-header{
+  background:linear-gradient(135deg,#1e293b,var(--hdr)); color:#fff;
+  padding:14px 16px; box-shadow:0 2px 12px rgba(15,23,42,.2);
+}
+.app-header h1{font-size:18px;margin:0;font-weight:700}
+.app-header p{margin:2px 0 0;font-size:12.5px;opacity:.8}
+main{padding:14px;max-width:1100px;margin:0 auto}
+button{
+  font:inherit; font-size:15px; font-weight:600; min-height:46px; padding:8px 14px; border-radius:12px;
+  border:1px solid var(--line); background:var(--field); color:var(--ink); cursor:pointer;
+  transition:transform .08s,background .15s;
+}
+button:active{transform:scale(.97)}
+button.primary{background:var(--btn);border-color:var(--btn);color:#fff}
+button.primary:hover{filter:brightness(1.08)}
+.card{
+  background:var(--card); border-radius:16px; padding:14px; margin-bottom:14px;
+  border:1px solid var(--line);
+  box-shadow:0 1px 3px rgba(15,23,42,.08),0 8px 24px -12px rgba(15,23,42,.15);
+}
+.card h2{font-size:12.5px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+.toolbar{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) 46px 46px;align-items:center;gap:6px;padding:8px 0;margin:0 0 6px;background:var(--bg)}
+.toolbar button{min-height:50px;font-size:14px;padding:4px;white-space:nowrap}
+.toolbar .ic{font-size:22px;padding:0}
+.toolbar button.danger{background:#dc2626;border-color:#dc2626;color:#fff;min-height:38px;font-size:13px}
+button:disabled{opacity:.4;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.full{grid-column:1/-1}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:500}
+label.field input,label.field select{
+  font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px;
+  border:1px solid var(--line);background:var(--field);color:var(--ink);width:100%;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--focus)}
+.riposo-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.riposo-row label{
+  display:flex;align-items:center;gap:6px;font-size:14px;background:var(--field);color:var(--ink);
+  padding:8px 12px;border-radius:999px;cursor:pointer;border:1px solid var(--line);user-select:none;min-height:40px;
+}
+.riposo-row input{width:18px;height:18px}
+.riposo-row input:checked + span{font-weight:800;color:var(--accent)}
+details.imp > summary{
+  cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px;
+}
+details.imp > summary::-webkit-details-marker{display:none}
+details.imp > summary b{font-size:12.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
+details.imp > summary small{color:var(--muted);font-size:12.5px;text-align:right}
+details.imp > summary::after{content:"▾";color:var(--muted);margin-left:4px}
+details.imp[open] > summary::after{content:"▴"}
+.imp-body{margin-top:14px}
+details.avanz{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+details.avanz > summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted);min-height:32px}
+textarea{
+  width:100%;min-height:120px;font-family:ui-monospace,monospace;font-size:14px;
+  padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);
+  margin-top:10px;resize:vertical;
+}
+.week-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.week-head h3{margin:0;font-size:15px}
+.tot{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px}
+.tot.ok{background:var(--okbg);color:var(--okfg)}
+.tot.warn{background:var(--warnbg);color:var(--warnfg)}
+.tot.mid{background:var(--midbg);color:var(--midfg)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--okfg);transition:width .25s}
+.bar.warn i{background:var(--warnfg)} .bar.mid i{background:var(--midfg)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{
+  text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap;
+}
+td{padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.weekend td:first-child{box-shadow:inset 4px 0 0 #a5b4fc}
+tr.fest td:first-child{box-shadow:inset 4px 0 0 #f59e0b}
+tr.rest{color:var(--muted)}
+tr.rest td{background:var(--restbg)}
+td input,td select{
+  font:inherit;font-size:14px;padding:6px 6px;border-radius:8px;
+  border:1px solid transparent;background:transparent;color:inherit;
+}
+td input:hover,td select:hover{border-color:var(--line);background:var(--field)}
+td input[type=time]{width:125px}
+td input[type=number]{width:68px;text-align:center}
+td input[type=text]{width:100%;min-width:90px}
+td select{width:100%;min-width:88px;cursor:pointer}
+td select option{color:#0f172a}
+.ore{font-weight:800;white-space:nowrap}
+.ore.zero{color:var(--muted);font-weight:400;opacity:.6}
+tr.sotto .ore{color:var(--midfg)}
+.badge{
+  display:inline-block;font-size:9.5px;font-weight:800;padding:2px 6px;
+  border-radius:4px;background:#f59e0b;color:#fff;margin-left:5px;letter-spacing:.4px;vertical-align:middle;
+}
+.pausa-win{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.stat{background:var(--field);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.stat b{font-size:20px;display:block}
+.stat small{color:var(--muted);font-size:12px}
+.exp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empty{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 0 70px}
+.print-only{display:none}
+.app-header{display:flex;align-items:center;gap:12px}
+.app-header h1{font-size:17px}
+.app-header .logo{border-radius:50%;flex:none;background:#fff}
+.nota{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.wtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.wtools button{min-height:44px;font-size:14px;padding:6px 12px}
+.wtools .obj{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:600}
+.wtools .obj input{width:76px;min-height:44px;font:inherit;font-size:16px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink)}
+.step{display:inline-flex;align-items:center;gap:4px}
+.step button{min-height:36px;min-width:36px;padding:0;font-size:20px;line-height:1;border-radius:10px}
+.step button.val{min-width:62px;padding:0 6px;font-size:15px;font-weight:800;background:transparent;border-color:transparent;color:inherit}
+tr.sotto .val{color:var(--midfg)} tr.sopra .val{color:var(--warnfg)}
+tr.rest .step .pm{visibility:hidden}
+.az{display:flex;gap:6px}
+.az button{min-height:36px;padding:4px 10px;font-size:13px;border-radius:10px;font-weight:600}
+.az .t{display:none}
+.c-pora input.auto{color:var(--muted)}
+.cred{font-size:13px;color:var(--midfg);font-weight:600;margin:-2px 0 8px}
+.cred:empty{display:none}
+.lk{min-height:32px;min-width:32px;padding:0;margin-left:6px;font-size:15px;border-radius:8px;vertical-align:middle;font-weight:400}
+.lk.on{background:var(--focus);border-color:var(--accent)}
+tr.rest .lk{display:none}
+.copia{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.copia button{min-height:44px;padding:4px 12px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.footer-logo{width:34px;height:34px;border-radius:50%;vertical-align:middle;margin-right:8px;background:#fff}
+
+/* ---- home: calendario ---- */
+.app-header>div:nth-child(2){flex:1;min-width:0}
+.hbtn{display:flex;gap:6px;flex:none}
+.hbtn button{min-width:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:18px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.cal-nav h2{margin:0;font-size:19px;text-transform:none;letter-spacing:0;color:var(--ink);text-align:center;flex:1}
+.cal-nav button{min-width:48px;font-size:22px;padding:0}
+.cal-sub{display:flex;justify-content:center;margin-bottom:8px}
+.cal-sub button{min-height:36px;font-size:13px;padding:2px 14px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;touch-action:pan-y}
+.cal-grid.sig{grid-template-columns:repeat(7,minmax(0,1fr)) 40px}
+.cal-h{text-align:center;font-size:10.5px;font-weight:700;color:var(--muted);padding:2px 0}
+.cal-d{position:relative;min-height:56px;min-width:0;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:3px 1px;
+  display:flex;flex-direction:column;align-items:center;gap:0;font:inherit;color:var(--ink);cursor:pointer}
+div.cal-d{cursor:default}
+.cal-d .n{font-size:11px;font-weight:600;align-self:flex-start;margin-left:4px;color:var(--muted);line-height:1.2}
+.cal-d .h{font-size:11.5px;font-weight:800;margin:auto 0;line-height:1.1;letter-spacing:-.3px}
+.cal-d small{font-size:8px;color:var(--muted);line-height:1.1;white-space:nowrap}
+.cal-d.we{background:var(--restbg)}
+.cal-d.lav{background:color-mix(in srgb,var(--accent) var(--p,15%),var(--card));border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.cal-d.fuori{opacity:.42}
+.cal-d.oggi{outline:2px solid var(--accent);outline-offset:1px}
+.cal-d .fest{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#f59e0b}
+.cal-s{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:var(--accent)}
+.cal-fest{font-size:12.5px;color:var(--muted);margin-top:10px}
+.cal-fest:empty{display:none}
+.stats{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));margin-bottom:6px}
+.stats .stat b{font-size:18px}
+button.big{width:100%;min-height:58px;font-size:17px;margin:10px 0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;min-height:66px;padding:6px 4px}
+.tiles button span{font-size:22px}
+.back{margin:0 0 4px;min-height:44px;padding:4px 16px;font-size:14px}
+@keyframes lampo{0%,60%{outline-color:var(--accent)}100%{outline-color:transparent}}
+tr.flash{outline:3px solid var(--accent);outline-offset:-2px;animation:lampo 1.8s forwards}
+@media screen and (min-width:701px) and (max-width:1100px){
+  tbody{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  tr{margin-bottom:0!important}
+}
+/* ---- pannelli (aiuto, config) ---- */
+.avv{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:600;display:flex;flex-direction:column;gap:8px}
+.avv[hidden]{display:none}.avv.ok{background:var(--okbg);color:var(--okfg)}.avv.ko{background:var(--warnbg);color:var(--warnfg)}
+.avv button{min-height:42px;border:0;border-radius:10px;background:var(--btn);color:#fff;font:inherit;align-self:flex-start;padding:6px 14px}
+
+.memo{display:flex;align-items:center;gap:8px;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--midbg);color:var(--midfg);font-size:14px;font-weight:600}
+.memo[hidden]{display:none}.memo span{flex:1}.memo button{min-height:40px;padding:6px 12px;border-radius:10px;border:0;background:var(--btn);color:#fff;font:inherit}.memo #memoX{background:transparent;color:inherit;padding:6px}
+
+dialog.sheet.wide{max-width:940px;max-height:94vh}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
+.pgrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+#pWrap{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#cbd5e1;max-height:56vh;overflow:auto;padding:8px}
+#pBox{position:relative;margin:0 auto}
+#pFrame{position:absolute;left:0;top:0;border:0;background:#fff;transform-origin:0 0;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+
+dialog.sheet{border:0;padding:0;border-radius:20px 20px 0 0;width:100%;max-width:560px;margin:auto auto 0;max-height:90vh;background:var(--card);color:var(--ink);box-shadow:0 -8px 30px rgba(0,0,0,.4)}
+dialog.sheet[open]{display:flex;flex-direction:column}
+dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sheet-h h2{margin:0;font-size:18px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.sheet-b{padding:6px 16px 26px;overflow:auto}
+.sheet h3{margin:18px 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.x{min-width:44px;padding:0;font-size:18px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-height:44px;font-size:14px}
+.seg button.on{background:var(--btn);border-color:var(--btn);color:#fff}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:46px;height:46px;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.sw button.on{box-shadow:0 0 0 3px var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px}
+.help details{border-bottom:1px solid var(--line);padding:4px 0}
+.help summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.help p{margin:2px 0 12px;color:var(--muted);font-size:14px}
+.about{display:flex;gap:12px;align-items:center;margin-top:20px;color:var(--muted);font-size:13px}
+.about img{width:56px;height:56px;border-radius:50%;background:#fff}
+
+/* ---- telefono: ogni giorno diventa una scheda ---- */
+@media screen and (max-width:1100px){
+  .tw{overflow:visible}
+  table,tbody{display:block}
+  thead{display:none}
+  tr{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:12px;margin-bottom:10px;
+    grid-template-areas:"day ore" "tipo pausa" "ini fine" "pora nota" "az az";
+    border:1px solid var(--line);border-radius:14px;background:var(--card);
+  }
+  tr.rest{grid-template-areas:"day day" "tipo nota";background:var(--restbg)}
+  tr.rest .c-ini,tr.rest .c-pausa,tr.rest .c-fine,tr.rest .c-ore,tr.rest .c-az,tr.rest .c-pora{display:none}
+  tr.weekend{box-shadow:inset 4px 0 0 #a5b4fc}
+  tr.fest{box-shadow:inset 4px 0 0 #f59e0b}
+  td,tr.rest td{display:block;padding:0;border:0;background:none;min-width:0}
+  td::before{content:attr(data-label);display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+  .c-day{grid-area:day;font-size:15px}.c-ore{grid-area:ore;text-align:right;font-size:16px}
+  .c-day::before,.c-ore::before,.c-az::before{content:none}
+  .c-tipo{grid-area:tipo}.c-ini{grid-area:ini}.c-fine{grid-area:fine}.c-pausa{grid-area:pausa}.c-nota{grid-area:nota}.c-az{grid-area:az}.c-pora{grid-area:pora}
+  .c-ore .step{justify-content:flex-end;width:100%}
+  .step{gap:2px}
+  .step button{min-height:44px;min-width:40px}
+  .step button.val{min-width:46px;padding:0 2px}
+  .lk{min-height:40px;min-width:36px;margin-left:2px}
+  .c-day{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px}
+  .c-day .badge{margin-left:0}
+  .az button{flex:1;min-height:44px;font-size:14px}
+  .az .t{display:inline}
+  td input,td select,td input[type=time],td input[type=number],td input[type=text]{
+    width:100%;min-width:0;min-height:44px;font-size:16px;border-color:var(--line);background:var(--field);padding:6px 8px;
+  }
+  td input[type=number]{text-align:left}
+}
+@media screen and (min-width:1101px){
+  .c-day::before,.c-tipo::before,.c-ini::before,.c-pausa::before,.c-pora::before,.c-fine::before,.c-ore::before,.c-nota::before,.c-az::before{content:none}
+}
+
+@media print{
+  .no-print{display:none!important}
+  .print-only{display:block}
+  body{background:#fff;color:#000;font-size:11px}
+  main{max-width:none;padding:0}
+  .card{box-shadow:none;border:1px solid #bbb;page-break-inside:avoid;margin-bottom:10px;padding:10px;border-radius:6px;background:#fff}
+  td input,td select{border:none!important;background:none!important;padding:0;font-size:11px;box-shadow:none!important;color:#000;appearance:none;-webkit-appearance:none}
+  table{font-size:11px}
+  tr.rest td{background:#f4f4f4!important;color:#888}
+  .tot{background:#eee!important;color:#000!important}
+  .bar,.wtools,.c-az,th.t-az,.step .pm,.lk,.copia,#copieDet,.home-btns,.cal-nav,.cal-sub{display:none!important}
+  .app-header,footer{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header no-print">
+  <img class="logo" src="icone/logo-lollo.webp" width="48" height="48" alt="Logo Oltre il Sentiero con Lollo">
+  <div><h1>📅 Pianificatore Orario</h1>
+  <p>Il tuo orario di lavoro, anche offline</p></div>
+  <div class="hbtn">
+    <button id="btnAiuto" type="button" aria-label="Aiuto" title="Aiuto">?</button>
+    <button id="btnConfig" type="button" aria-label="Configurazione" title="Configurazione">⚙️</button>
+  </div>
+</header>
+
+<main>
+  <section id="vistaHome">
+    <div class="print-only"><h1 id="printHome" style="font-size:16px;margin:0 0 6px"></h1></div>
+    <div class="card">
+      <div class="cal-nav no-print">
+        <button id="calPrev" type="button" aria-label="Mese precedente">‹</button>
+        <h2 id="calTitolo"></h2>
+        <button id="calNext" type="button" aria-label="Mese successivo">›</button>
+      </div>
+      <div class="cal-sub no-print"><button id="calOggi" type="button">Oggi</button></div>
+      <div id="calGriglia" class="cal-grid"></div>
+      <div id="calFest" class="cal-fest"></div>
+    </div>
+    <div class="grid stats" id="calStat"></div>
+    <div id="memo" class="memo no-print" hidden><span id="memoT"></span><button type="button" id="memoB">📨 Prepara</button><button type="button" id="memoX" aria-label="Nascondi">✕</button></div>
+    <div class="home-btns no-print">
+      <button id="btnModifica" class="primary big" type="button">✏️ Modifica orario</button>
+      <div class="tiles">
+        <button id="hGcal" type="button"><span>📅</span>Google Calendar</button>
+        <button id="hStampa" type="button"><span>🖨️</span>Stampa / Excel</button>
+        <button id="hEsporta" type="button"><span>💾</span>Esporta e copie</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="vistaModifica" hidden>
+  <button id="btnHome" class="back no-print" type="button">← Calendario</button>
+  <div class="print-only">
+    <h1 style="font-size:16px;margin:0 0 4px">Orario di lavoro</h1>
+    <p id="printSub" style="font-size:11px;margin:0 0 10px;color:#555"></p>
+  </div>
+
+  <div class="toolbar no-print">
+    <button id="btnRicalcola" class="primary" type="button" title="Ricalcola le ore tenendo le tue modifiche (giorni 🔒)">🔄 Ricalcola</button>
+    <button id="btnGenera" class="danger" type="button" title="Crea un orario nuovo da zero (prima salva una copia)">⚠️ Genera</button>
+    <button id="btnUndo" type="button" class="ic" aria-label="Annulla" title="Annulla" disabled>↶</button>
+    <button id="btnRedo" type="button" class="ic" aria-label="Ripeti" title="Ripeti" disabled>↷</button>
+  </div>
+
+  <section class="card no-print" id="estCard">
+    <details>
+      <summary><b>➕ Estendi l'orario</b><small>tieni i giorni già fatti, genera i nuovi</small></summary>
+      <div class="imp-body">
+        <div class="grid">
+          <label class="field">Tieni invariato fino al
+            <input type="date" id="eTieni" value="2027-01-31">
+          </label>
+          <label class="field">Estendi fino al
+            <input type="date" id="eFine" value="2027-09-30">
+          </label>
+        </div>
+        <p class="nota">I giorni fino alla data «tieni» (settimane intere) non cambiano; da lì in poi genero le settimane nuove con le impostazioni attuali, aggiungendo i festivi 2027. Prima salvo una copia di sicurezza.</p>
+        <button id="btnEstendi" type="button" class="primary">➕ Estendi</button>
+      </div>
+    </details>
+  </section>
+
+  <section class="card no-print" id="impCard">
+    <details class="imp" id="impDet">
+      <summary><b>Impostazioni</b><small id="impRiassunto"></small></summary>
+      <div class="imp-body">
+        <div class="grid">
+          <label class="field">Ore settimanali
+            <input type="number" id="sOre" min="1" max="60" step="0.5" inputmode="decimal">
+          </label>
+          <label class="field">Data inizio (parte dal lunedì)
+            <input type="date" id="sData">
+          </label>
+          <label class="field">Numero settimane
+            <input type="number" id="sSett" min="1" max="52" step="1" inputmode="numeric">
+          </label>
+          <label class="field">Ora inizio giornata
+            <input type="time" id="sInizio">
+          </label>
+          <label class="field">Pausa (minuti)
+            <input type="number" id="sPausa" min="0" max="240" step="15" inputmode="numeric">
+          </label>
+          <label class="field">Ora preferita pausa
+            <input type="time" id="sOraPausa">
+          </label>
+          <label class="field">Min ore / giorno (avviso)
+            <input type="number" id="sMin" min="0.5" max="12" step="0.5" inputmode="decimal">
+          </label>
+          <label class="field">Max ore / giorno
+            <input type="number" id="sMax" min="1" max="16" step="0.5" inputmode="decimal">
+          </label>
+          <label class="field">Granularità
+            <select id="sGran">
+              <option value="15">15 minuti</option>
+              <option value="30">30 minuti</option>
+              <option value="60">60 minuti</option>
+            </select>
+          </label>
+          <div class="field full">Giorni di riposo fissi
+            <div class="riposo-row" id="riposoRow"></div>
+          </div>
+        </div>
+
+        <details class="avanz">
+          <summary>⚙️ Opzioni avanzate e festivi</summary>
+          <div class="grid" style="margin-top:12px">
+            <label class="field full" style="flex-direction:row;align-items:center;gap:10px;font-size:14px;color:var(--ink)">
+              <input type="checkbox" id="sRecupero" style="width:22px;height:22px">
+              <span>Recupera le ore mancanti nelle settimane dopo</span>
+            </label>
+            <label class="field">Ore da recuperare (credito iniziale)
+              <input type="number" id="sCredito" min="0" max="500" step="0.5" inputmode="decimal">
+            </label>
+            <label class="field">Max ore extra a settimana (0 = tutte subito)
+              <input type="number" id="sRecMax" min="0" max="60" step="0.5" inputmode="decimal">
+            </label>
+            <label class="field full" style="flex-direction:row;align-items:center;gap:10px;font-size:14px;color:var(--ink)">
+              <input type="checkbox" id="sAuto" style="width:22px;height:22px">
+              <span>Bilancia da sola la settimana quando cambio un giorno</span>
+            </label>
+            <label class="field full" style="flex-direction:row;align-items:center;gap:10px;font-size:14px;color:var(--ink)">
+              <input type="checkbox" id="sCalPausa" style="width:22px;height:22px">
+              <span>Nel calendario: due blocchi, prima e dopo la pausa</span>
+            </label>
+            <label class="field full">Nome evento nel calendario
+              <input type="text" id="sTitolo" maxlength="40">
+            </label>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">
+            <strong>Festivi e chiusure</strong> — una riga per giorno:<br>
+            <code>2026-12-25 Natale</code> → festivo <em>non</em> lavorabile<br>
+            <code>* 2027-01-06 Epifania</code> → festivo <strong>lavorabile</strong> (l'asterisco lo rende disponibile)
+          </p>
+          <textarea id="sFestivi" spellcheck="false"></textarea>
+          <div class="exp" style="margin-top:10px">
+            <button id="btnFestiviIta" type="button">🇮🇹 Aggiungi festivi italiani</button>
+            <button id="btnReset" type="button">🗑️ Ripristina</button>
+          </div>
+        </details>
+        <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">Le modifiche si salvano da sole. Premi <strong>Genera</strong> o <strong>Ricalcola</strong> per applicarle all'orario.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="output"></section>
+
+  <section class="card no-print" id="cardEsporta">
+    <h2>Esporta e importa</h2>
+    <div class="exp">
+      <button id="btnGcal" type="button" class="primary" style="grid-column:1/-1">📅 Metti su Google Calendar</button>
+      <button id="btnIcs" type="button">⬇️ Scarica .ics</button>
+      <button id="btnStampa" type="button">🖨️ Stampa…</button>
+      <button id="btnJson" type="button">💾 JSON</button>
+      <button id="btnCsv" type="button">📄 CSV</button>
+      <button id="btnXlsx" type="button">📊 Excel</button>
+      <button id="btnImport" type="button" style="grid-column:1/-1">📂 Importa JSON</button>
+    </div>
+    <p class="nota">Android: dal menu Condividi scegli <strong>Calendar</strong>. PC: scarica l'.ics e importalo da calendar.google.com ▸ Impostazioni ▸ Importa. Il pulsante 📅 su ogni giorno apre direttamente Google Calendar con quell'evento.</p>
+    <details class="avanz" id="copieDet"><summary>🕘 Copie di sicurezza</summary>
+      <div class="exp" style="margin-top:10px"><button id="btnSalvaCopia" type="button">💾 Salva copia ora</button></div>
+      <div id="copieLista"></div>
+    </details>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  </section>
+  </div>
+</main>
+
+<dialog id="dlgStampa" class="sheet wide" aria-labelledby="tStampa">
+  <div class="sheet-h"><h2 id="tStampa">🖨️ Stampa ed Excel</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">✕</button></div>
+  <div class="sheet-b">
+    <div class="pgrid">
+      <label>Modello<select id="pLay">
+        <option value="asl">📝 Foglio SerD — modulo ASL TO4 (standard)</option>
+        <option value="tabella">📋 Tabella per settimana</option>
+        <option value="calendario">📆 Calendario mensile</option>
+        <option value="cartellino">🕘 Cartellino con firme</option>
+        <option value="compatto">🧾 Compatto (1 riga a settimana)</option>
+        <option value="riepilogo">📨 Riepilogo SerD dettagliato (per settimana)</option></select></label>
+      <label>Stile<select id="pStile">
+        <option value="colore">🎨 A colori</option>
+        <option value="bn">🖤 Bianco e nero</option>
+        <option value="elegante">✒️ Elegante</option></select></label>
+      <label>Periodo<select id="pPer">
+        <option value="tutto">Tutto l'orario</option>
+        <option value="mese">Solo il mese mostrato</option>
+        <option value="prec">Mese scorso</option>
+        <option value="scelto">Scegli il mese…</option></select></label>
+      <label id="pMeseL" hidden>Mese<input type="month" id="pMese"></label>
+      <label id="pNomeL" hidden>Nome e cognome<input type="text" id="pNome" maxlength="80" autocomplete="name"></label>
+      <label id="pDestL" hidden>Destinatario<input type="text" id="pDest" maxlength="80"></label>
+      <label id="pSertL" hidden>Ore a settimana (SerD)<input type="number" id="pSert" min="1" max="60" step="0.5" inputmode="decimal"></label>
+      <label id="pSertML" hidden>Max ore al giorno (SerD)<input type="number" id="pSertM" min="1" max="16" step="0.5" inputmode="decimal"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="pRimb"><span>Mostra il rimborso (€)</span></label>
+    <label class="chk"><input type="checkbox" id="pNote"><span>Mostra le note</span></label>
+    <label class="chk" id="pExtraL" hidden><input type="checkbox" id="pExtra"><span>Foglio ASL: aggiungi giorno della settimana, pausa, ore e totale (non presenti nel modulo originale)</span></label>
+    <label class="chk"><input type="checkbox" id="pLogo"><span>Mostra il logo</span></label>
+    <div class="exp" style="margin-top:10px">
+      <button id="pStampa" type="button" class="primary">🖨️ Stampa / Salva PDF</button>
+      <button id="pXlsx" type="button">📊 Excel (.xlsx)</button>
+    </div>
+    <div id="pAvv" class="avv" hidden><span id="pAvvT"></span></div>
+    <div id="pWrap"><div id="pBox"><iframe id="pFrame" title="Anteprima di stampa"></iframe></div></div>
+  </div>
+</dialog>
+<dialog id="dlgAiuto" class="sheet" aria-labelledby="tAiuto">
+  <div class="sheet-h"><h2 id="tAiuto">❔ Aiuto</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">✕</button></div>
+  <div class="sheet-b help">
+    <details open><summary>📆 Il calendario</summary><p>Vedi il mese con le ore di ogni giorno. Nella colonna Σ c'è il totale della settimana. Frecce ‹ › o scorri col dito per cambiare mese. Tocca un giorno per modificarlo.</p></details>
+    <details><summary>🖨️ Stampa ed Excel</summary><p>Il modello «Riepilogo mensile per SerD» è un foglio con le ore del mese scorso divise per settimana, il totale, l'importo e le firme; controlla che ogni settimana sia esattamente a 25 h (il massimo contributo) e senza toccare il tuo orario: il foglio SerD ricalcola da sé le giornate, mai festivi né domeniche, massimo 8 h al giorno; nei primi 7 giorni del mese in home compare il promemoria. Scegli modello (tabella, calendario, cartellino con firme, compatto), stile (colori, bianco e nero, elegante) e periodo: l'anteprima si aggiorna subito. «Stampa / Salva PDF» apre la stampa del telefono. «Excel» scarica un .xlsx con ore e rimborso già calcolati con formule: cambiando la tariffa nel foglio, i totali si aggiornano.</p></details>
+    <details><summary>✏️ Modificare un giorno</summary><p>− e + cambiano le ore (a passi di 15, 30 o 60 minuti, come in Impostazioni). Tocca le ore per scriverle (6,5 oppure 6:30). Stato, inizio, fine, pausa e <strong>Pausa alle</strong> si cambiano direttamente. 0 ore = riposo.</p></details>
+    <details><summary>🔒 Giorni bloccati</summary><p>Un giorno che modifichi a mano si blocca da solo (🔒). Ricalcola e Bilancia non lo toccano: distribuiscono sugli altri giorni solo le ore che restano. Tocca il lucchetto per sbloccarlo.</p></details>
+    <details><summary>🔄 Ricalcola, ⚖️ Bilancia, ⚠️ Genera</summary><p><strong>Ricalcola</strong> applica le impostazioni (pausa, inizio…) a tutto l'orario senza toccare le tue modifiche. <strong>Bilancia</strong> ridistribuisce le ore di una sola settimana. <strong>Genera</strong> crea un orario nuovo da zero: prima salva una copia e chiede conferma.</p></details>
+    <details><summary>⏳ Obiettivo e recupero ore</summary><p>Ogni settimana ha il suo obiettivo (modificabile). Le ore che non riesci a fare si portano avanti sulle settimane dopo. In Impostazioni ▸ Opzioni avanzate puoi mettere un credito iniziale e un massimo di ore extra a settimana.</p></details>
+    <details><summary>📅 Google Calendar</summary><p>Su Android «Google Calendar» apre il menu Condividi: scegli Calendar. Su PC scarica l'.ics e importalo da calendar.google.com. Nell'elenco dei giorni, 📅 aggiunge un solo giorno.</p></details>
+    <details><summary>↶ Annulla e 💾 copie</summary><p>↶ ↷ annullano e ripetono le ultime 40 azioni. Le copie di sicurezza (ultime 5) si trovano in «Esporta e copie».</p></details>
+    <details><summary>📲 Installare e aggiornare</summary><p>Da Chrome: ⋮ ▸ Installa app. Quando esce una versione nuova compare <strong>⬆ Aggiorna</strong>: toccalo.</p></details>
+  </div>
+</dialog>
+<dialog id="dlgConfig" class="sheet" aria-labelledby="tConfig">
+  <div class="sheet-h"><h2 id="tConfig">⚙️ Configurazione</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">✕</button></div>
+  <div class="sheet-b">
+    <h3>Tema</h3>
+    <div class="seg" id="segTema"><button type="button" data-tema="auto">Automatico</button><button type="button" data-tema="chiaro">☀️ Chiaro</button><button type="button" data-tema="scuro">🌙 Scuro</button></div>
+    <h3>Colore</h3>
+    <div class="sw" id="swColore"></div>
+    <h3>Calendario</h3>
+    <label class="chk"><input type="checkbox" id="cSigma"><span>Mostra il totale della settimana (Σ)</span></label>
+    <label class="chk"><input type="checkbox" id="cOrari"><span>Mostra inizio e fine nelle celle</span></label>
+    <h3>Ore</h3>
+    <label class="chk"><input type="checkbox" id="cDec"><span>Ore in decimali (6,5h invece di 6h30)</span></label>
+    <h3>Rimborso</h3>
+    <label class="chk"><span>Euro per ora lavorata</span><input type="number" id="cTariffa" min="0" max="1000" step="0.5" inputmode="decimal" style="width:90px;margin-left:auto"></label>
+    <h3>All'avvio si apre</h3>
+    <div class="seg" id="segAvvio"><button type="button" data-avvio="calendario">📆 Calendario</button><button type="button" data-avvio="modifica">✏️ Modifica</button></div>
+    <div class="exp" style="margin-top:18px"><button id="cReset" type="button">↺ Ripristina preferenze</button></div>
+    <div class="about"><img src="icone/logo-lollo.webp" alt="" width="56" height="56"><div><strong>Pianificatore Orario</strong><br>Versione <span class="num-versione"></span><br>by Lollo ®2026</div></div>
+  </div>
+</dialog>
+<div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+<footer class="no-print"><img class="footer-logo" src="icone/logo-lollo.webp" width="34" height="34" alt="">by Lollo ®2026 · v<span class="num-versione"></span></footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- COSTANTI ---------- */
+const GB = ['DOM','LUN','MAR','MER','GIO','VEN','SAB'];
+const GL = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+const MESI = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const LS = 'pianificatore_orario_v1';
+const RE_ORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
+
+/* ---------- UTILITY ---------- */
+const pad = n => String(n).padStart(2,'0');
+const toISO = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fromISO = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const mondayOf = d => { const x = new Date(d); const w = x.getDay(); return addDays(x, w===0 ? -6 : 1-w); };
+const toMin = t => { const p = String(t||'0:0').split(':'); return (+p[0]||0)*60 + (+p[1]||0); };
+const toTime = m => { m = ((Math.round(m)%1440)+1440)%1440; return pad(Math.floor(m/60))+':'+pad(m%60); };
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const itData = iso => iso.split('-').reverse().join('/');
+
+function fmtDur(min){
+  min = Math.round(min);
+  if (min <= 0) return '0h';
+  if (ui.dec) return String(+(min/60).toFixed(2)).replace('.', ',') + 'h';
+  const h = Math.floor(min/60), m = min%60;
+  return m ? h+'h'+pad(m) : h+'h';
+}
+function rimb(min){ return min > 0 ? (Math.round(min/60*ui.tariffa*100)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €' : '0,00 €'; }
+function fmtRange(a,b){
+  if (a.getMonth() === b.getMonth())
+    return a.getDate()+'–'+b.getDate()+' '+MESI[b.getMonth()]+' '+b.getFullYear();
+  return a.getDate()+' '+MESI[a.getMonth()]+' – '+b.getDate()+' '+MESI[b.getMonth()]+' '+b.getFullYear();
+}
+
+/* ---------- STATO ---------- */
+function defaultSettings(){
+  return {
+    oreSettimanali: 25,
+    dataInizio: '2026-12-15',
+    settimane: 8,
+    oraInizio: '09:00',
+    pausaMin: 60,
+    oraPausa: '13:00',
+    minGiorno: 4,
+    maxGiorno: 8,
+    granularita: 30,
+    recupero: true,
+    creditoOre: 0,
+    recuperoMax: 0,
+    auto: true,
+    calPausa: true,
+    titolo: 'Lavoro',
+    riposo: [1],
+    festivi: [
+      {data:'2026-12-24', nome:'Chiusura',      lavorabile:false},
+      {data:'2026-12-25', nome:'Natale',        lavorabile:false},
+      {data:'2026-12-26', nome:'S. Stefano',    lavorabile:false},
+      {data:'2027-01-01', nome:'Capodanno',     lavorabile:false},
+      {data:'2027-01-06', nome:'Epifania',      lavorabile:true },
+      {data:'2027-03-28', nome:'Pasqua',        lavorabile:false},
+      {data:'2027-03-29', nome:'Lunedì dell\'Angelo', lavorabile:false},
+      {data:'2027-04-25', nome:'Liberazione',   lavorabile:false},
+      {data:'2027-05-01', nome:'Festa del Lavoro', lavorabile:false},
+      {data:'2027-06-02', nome:'Festa della Repubblica', lavorabile:false},
+      {data:'2027-08-15', nome:'Ferragosto',    lavorabile:false}
+    ]
+  };
+}
+let state = { settings: defaultSettings(), giorni: [], weekTargets: [], modificato: false };
+
+/* ---------- COPIE DI SICUREZZA ---------- */
+const LS_COPIE = 'pianificatore_orario_copie';
+function toast(msg){
+  const el = $('toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2800);
+}
+function leggiCopie(){
+  try { const a = JSON.parse(localStorage.getItem(LS_COPIE)); return Array.isArray(a) ? a : []; } catch(e){ return []; }
+}
+function salvaCopia(){
+  if (!state.giorni.length) return false;
+  const a = leggiCopie();
+  a.unshift({ t: new Date().toISOString(), settings: state.settings, giorni: state.giorni,
+              weekTargets: state.weekTargets, weekFix: state.weekFix || [] });
+  try { localStorage.setItem(LS_COPIE, JSON.stringify(a.slice(0, 5))); } catch(e){ return false; }
+  renderCopie();
+  return true;
+}
+function renderCopie(){
+  const box = $('copieLista'), a = leggiCopie();
+  if (!a.length){
+    box.innerHTML = '<p class="nota">Nessuna copia. Ne salvo una da sola prima di ogni «Genera» (le ultime 5).</p>';
+    return;
+  }
+  box.innerHTML = a.map((c,i) => {
+    const d = new Date(c.t);
+    return '<div class="copia"><span>' + pad(d.getDate()) + '/' + pad(d.getMonth()+1) + ' ' + pad(d.getHours()) + ':' +
+      pad(d.getMinutes()) + ' · ' + Math.round((c.giorni||[]).length/7) + ' sett.</span>' +
+      '<button type="button" data-copia="' + i + '">↩ Ripristina</button></div>';
+  }).join('');
+}
+function ripristinaCopia(i){
+  const c = leggiCopie()[i];
+  const giorni = c && pulisciGiorni(c.giorni);
+  if (!giorni){ alert('Copia non valida.'); return; }
+  if (!confirm('Ripristinare questa copia? L\'orario attuale si può recuperare con ↶ Annulla.')) return;
+  snap();
+  state.settings = pulisciImpostazioni(c.settings);
+  state.giorni = giorni;
+  state.weekTargets = Array.isArray(c.weekTargets) ? c.weekTargets.map(Number).filter(Number.isFinite) : [];
+  state.weekFix = Array.isArray(c.weekFix) ? c.weekFix.map(Boolean) : [];
+  writeSettings(state.settings);
+  save(); render();
+  toast('Copia ripristinata');
+}
+
+/* ---------- ANNULLA / RIPETI ---------- */
+const STORIA_MAX = 40;
+let storia = [], futuro = [];
+const fotografia = () => JSON.stringify({giorni:state.giorni, weekTargets:state.weekTargets, weekFix:state.weekFix||[], modificato:state.modificato});
+function aggiornaStoria(){ $('btnUndo').disabled = !storia.length; $('btnRedo').disabled = !futuro.length; }
+function snap(){ storia.push(fotografia()); if (storia.length > STORIA_MAX) storia.shift(); futuro = []; aggiornaStoria(); }
+function ripristina(js){
+  const o = JSON.parse(js);
+  state.giorni = o.giorni; state.weekTargets = o.weekTargets; state.weekFix = o.weekFix || []; state.modificato = o.modificato;
+  save();
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+  aggiornaStoria();
+}
+function annulla(){ if (!storia.length) return; futuro.push(fotografia()); ripristina(storia.pop()); }
+function ripeti(){ if (!futuro.length) return; storia.push(fotografia()); ripristina(futuro.pop()); }
+
+/* ---------- VALIDAZIONE (dati da disco o da file importato) ---------- */
+function pulisciGiorni(arr){
+  if (!Array.isArray(arr) || arr.length % 7 !== 0) return null;
+  const out = [];
+  for (const g of arr){
+    if (!g || typeof g.data !== 'string' || !RE_DATA.test(g.data)) return null;
+    const d = fromISO(g.data);
+    if (isNaN(d)) return null;
+    const dow = d.getDay();
+    out.push({
+      data: g.data, dow, pos:(dow+6)%7,
+      festivo: typeof g.festivo === 'string' ? g.festivo.slice(0,60) : '',
+      festLav: !!g.festLav,
+      tipo: g.tipo === 'lavoro' ? 'lavoro' : 'riposo',
+      inizio: RE_ORA.test(g.inizio) ? g.inizio : '09:00',
+      fine: RE_ORA.test(g.fine) ? g.fine : '17:00',
+      pausa: clamp(Math.round(+g.pausa) || 0, 0, 240),
+      nota: typeof g.nota === 'string' ? g.nota.slice(0,200) : '',
+      fix: !!g.fix,
+      pausaOra: RE_ORA.test(g.pausaOra) ? g.pausaOra : ''
+    });
+  }
+  return out;
+}
+function pulisciImpostazioni(s){
+  const d = defaultSettings();
+  s = Object.assign(d, s && typeof s === 'object' ? s : {});
+  s.oreSettimanali = clamp(+s.oreSettimanali || d.oreSettimanali, 1, 60);
+  s.settimane = clamp(Math.round(+s.settimane) || d.settimane, 1, 52);
+  s.pausaMin = clamp(+s.pausaMin || 0, 0, 240);
+  s.minGiorno = clamp(+s.minGiorno || d.minGiorno, 0.5, 12);
+  s.maxGiorno = clamp(+s.maxGiorno || d.maxGiorno, 1, 16);
+  s.granularita = [15,30,60].includes(+s.granularita) ? +s.granularita : 30;
+  if (!RE_DATA.test(s.dataInizio) || isNaN(fromISO(s.dataInizio))) s.dataInizio = d.dataInizio;
+  if (!RE_ORA.test(s.oraInizio)) s.oraInizio = d.oraInizio;
+  if (!RE_ORA.test(s.oraPausa)) s.oraPausa = d.oraPausa;
+  s.riposo = Array.isArray(s.riposo) ? s.riposo.map(Number).filter(v => v>=0 && v<=6) : [];
+  s.festivi = Array.isArray(s.festivi)
+    ? s.festivi.filter(f => f && RE_DATA.test(f.data)).map(f => ({data:f.data, nome:String(f.nome||'Festivo').slice(0,60), lavorabile:!!f.lavorabile}))
+    : d.festivi;
+  s.recupero = !!s.recupero;
+  s.creditoOre = clamp(+s.creditoOre || 0, 0, 500);
+  s.recuperoMax = clamp(+s.recuperoMax || 0, 0, 60);
+  s.auto = s.auto !== false;
+  s.calPausa = s.calPausa !== false;
+  s.titolo = String(s.titolo || 'Lavoro').slice(0,40) || 'Lavoro';
+  return s;
+}
+
+/* ---------- CALCOLI ---------- */
+function oreGiorno(g){
+  if (g.tipo !== 'lavoro') return 0;
+  let a = toMin(g.inizio), b = toMin(g.fine);
+  if (b <= a) b += 1440;
+  return Math.max(0, b - a - (g.pausa||0));
+}
+function pausaStartMin(g){
+  const a = toMin(g.inizio);
+  let b = toMin(g.fine);
+  if (b <= a) b += 1440;
+  if (g.pausaOra && RE_ORA.test(g.pausaOra)){          // orario scelto a mano per questo giorno
+    let ps = toMin(g.pausaOra);
+    if (ps < a) ps += 1440;
+    if (ps >= a && ps + g.pausa <= b) return ps;
+  }
+  const lav = b - a - g.pausa;
+  const pref = toMin(state.settings.oraPausa || '13:00');
+  return (pref >= a && pref + g.pausa <= b) ? pref : a + Math.round((lav/2)/15)*15;
+}
+function pausaWindow(g){
+  if (g.tipo !== 'lavoro' || !g.pausa) return '';
+  const st = pausaStartMin(g);
+  return toTime(st) + '–' + toTime(st + g.pausa);
+}
+/* cambia solo la durata netta del giorno, tenendo l'inizio scelto */
+function setOre(g, oreMin){ g.fine = toTime(toMin(g.inizio) + oreMin + (g.pausa||0)); }
+function parseOre(txt){
+  const t = String(txt||'').trim().toLowerCase().replace(',', '.');
+  let m = t.match(/^(\d{1,2})\s*(?:h|:)\s*(\d{1,2})?$/);
+  if (m) return (+m[1])*60 + (+m[2]||0);
+  m = t.match(/^(\d{1,2}(?:\.\d+)?)$/);
+  if (m) return Math.round(parseFloat(m[1])*60/5)*5;
+  return null;
+}
+function setOrario(g, oreMin, s){
+  const a = toMin(s.oraInizio);
+  g.inizio = toTime(a);
+  g.fine   = toTime(a + oreMin + (g.pausa||0));
+}
+
+/* ---------- DISTRIBUZIONE ORE ---------- */
+function distribuisci(targetMin, n, step, maxMin){
+  const res = new Array(n).fill(0);
+  if (n <= 0) return res;
+  const maxS   = Math.floor(maxMin/step);
+  const totalS = Math.round(targetMin/step);
+  const base   = Math.floor(totalS/n);
+  for (let i=0;i<n;i++) res[i] = Math.min(base, maxS);
+  let assigned = res.reduce((a,b)=>a+b,0);
+  let i = 0, guard = 0;
+  while (assigned < totalS && guard++ < 5000){
+    const idx = i % n;
+    if (res[idx] < maxS){ res[idx]++; assigned++; }
+    i++;
+    if (res.every(v => v >= maxS)) break;
+  }
+  return res.map(v => v*step);
+}
+
+/* ---------- RECUPERO ORE ---------- */
+const baseMin = s => Math.round(s.oreSettimanali*60);
+/* quante ore extra mettere in questa settimana per recuperare l'arretrato */
+function extraRecupero(s, arretrato){
+  if (!s.recupero || arretrato <= 0) return 0;
+  const cap = s.recuperoMax > 0 ? Math.round(s.recuperoMax*60) : Infinity;
+  return Math.min(arretrato, cap);
+}
+/* arretrato che resta dopo la settimana (si porta avanti anche per molte settimane) */
+function arretratoDopo(s, arr, fisso, lavorate){
+  if (!s.recupero) return 0;
+  const base = baseMin(s);
+  return fisso ? Math.max(0, arr - Math.max(0, lavorate - base)) : Math.max(0, base + arr - lavorate);
+}
+
+/* ---------- GENERAZIONE ---------- */
+function costruisciSettimana(s, start, w, debito, limite){
+  const maxMin = s.maxGiorno*60, week = [];
+  for (let i=0;i<7;i++){
+    const d = addDays(start, w*7+i), iso = toISO(d), dow = d.getDay();
+    const fest = s.festivi.find(f => f.data === iso);
+    week.push({
+      data: iso, dow, pos:(dow+6)%7,
+      festivo: fest ? fest.nome : '',
+      festLav: fest ? !!fest.lavorabile : false,
+      tipo: 'riposo', inizio: s.oraInizio, fine: '17:00', pausa: s.pausaMin, nota: '', fix: false, pausaOra: ''
+    });
+  }
+  /* candidati: feriali (0) → festivi lavorabili (1) → weekend (2) */
+  const cand = [];
+  for (const d of week){
+    if (limite && d.data > limite) continue;
+    if (s.riposo.includes(d.dow)) continue;
+    if (d.festivo && !d.festLav) continue;
+    let rank = 0;
+    if (d.festivo) rank = 1;
+    else if (d.dow === 0 || d.dow === 6) rank = 2;
+    cand.push({ d, rank });
+  }
+  cand.sort((a,b) => a.rank - b.rank || a.d.pos - b.d.pos);
+  const targetMin = baseMin(s) + extraRecupero(s, debito);
+  const need = Math.min(cand.length, Math.max(1, Math.ceil(targetMin/maxMin)));
+  const scelti = cand.slice(0, need).map(x => x.d).sort((a,b) => a.pos - b.pos);
+  const steps = distribuisci(targetMin, scelti.length, s.granularita, maxMin);
+  scelti.forEach((d,i) => { d.tipo = 'lavoro'; d.pausa = s.pausaMin; setOrario(d, steps[i], s); });
+  const assegnato = scelti.reduce((sum,d) => sum + oreGiorno(d), 0);
+  return { week: limite ? week.filter(d => d.data <= limite) : week, targetMin, debito: arretratoDopo(s, debito, false, assegnato) };
+}
+function genera(){
+  const s = readSettings();
+  state.settings = s;
+  if (state.giorni.length) snap();
+  const start = mondayOf(fromISO(s.dataInizio));
+  const giorni = [], weekTargets = [];
+  let debito = s.recupero ? Math.round(s.creditoOre*60) : 0;
+  for (let w=0; w<s.settimane; w++){
+    const r = costruisciSettimana(s, start, w, debito, null);
+    weekTargets.push(r.targetMin); debito = r.debito; giorni.push(...r.week);
+  }
+  state.giorni = giorni;
+  state.weekTargets = weekTargets;
+  state.weekFix = [];
+  state.modificato = false;
+  save();
+  render();
+}
+
+/* ---------- ESTENDI: tiene i giorni fino a una data, genera i nuovi dopo ---------- */
+function estendiOrario(){
+  if (!state.giorni.length){ alert('Prima genera un orario.'); return; }
+  const fine = $('eFine').value, tieni = $('eTieni').value;
+  if (!fine || !tieni || fine <= tieni){ toast('Controlla le date'); return; }
+  if (!confirm('Estendo l\'orario fino al ' + itData(fine) + '.\nI giorni fino al ' + itData(tieni) + ' restano come sono; dopo genero quelli nuovi (con i festivi 2027).\nPrima salvo una copia di sicurezza.')) return;
+  salvaCopia(); snap();
+  const s = readSettings();
+  [['2027-03-28','Pasqua'],['2027-03-29','Lunedì dell\'Angelo'],['2027-04-25','Liberazione'],['2027-05-01','Festa del Lavoro'],['2027-06-02','Festa della Repubblica'],['2027-08-15','Ferragosto']]
+    .forEach(([d,n]) => { if (!s.festivi.some(f => f.data === d)) s.festivi.push({ data:d, nome:n, lavorabile:false }); });
+  s.festivi.sort((x,y) => x.data < y.data ? -1 : 1);
+  const start = mondayOf(fromISO(s.dataInizio));
+  const nGiorni = Math.round((fromISO(fine) - start) / 864e5) + 1;
+  s.settimane = Math.min(52, Math.ceil(nGiorni / 7));
+  state.settings = s; writeSettings(s);
+  const vecchi = raggruppa().filter(w => w[w.length-1].data <= tieni);
+  const kw = vecchi.length;
+  let debito = s.recupero ? Math.round(s.creditoOre*60) : 0;
+  const weekTargets = [], weekFix = (state.weekFix || []).slice(0, kw), giorni = [];
+  vecchi.forEach((w, i) => {
+    const ass = w.reduce((x,g) => x + oreGiorno(g), 0);
+    weekTargets.push(state.weekTargets[i] ?? targetSett(i));
+    debito = arretratoDopo(s, debito, !!weekFix[i], ass);
+    giorni.push(...w);
+  });
+  for (let w = kw; w < s.settimane; w++){
+    const r = costruisciSettimana(s, start, w, debito, fine);
+    if (!r.week.length) break;
+    weekTargets.push(r.targetMin); debito = r.debito; giorni.push(...r.week);
+  }
+  state.giorni = giorni; state.weekTargets = weekTargets; state.weekFix = weekFix;
+  save(); render();
+  toast('Orario esteso fino al ' + itData(fine) + ' · copia salvata');
+}
+
+/* ---------- RICALCOLA ORE (mantiene i giorni scelti, usa le impostazioni attuali) ---------- */
+/* distribuisce sui giorni NON bloccati (🔒) quello che resta dell'obiettivo; i giorni modificati a mano restano com'è */
+function distribuisciSettimana(week, target, s, daImpostazioni){
+  const liberi = week.filter(g => g.tipo === 'lavoro' && !g.fix).sort((a,b) => a.pos - b.pos);
+  if (!liberi.length) return;
+  const fissi = week.filter(g => g.tipo === 'lavoro' && g.fix).reduce((sum,g) => sum + oreGiorno(g), 0);
+  const steps = distribuisci(Math.max(0, target - fissi), liberi.length, s.granularita, s.maxGiorno*60);
+  liberi.forEach((g,i) => {
+    if (steps[i] <= 0){ g.tipo = 'riposo'; return; }   // nulla da assegnare: il giorno resta libero
+    if (daImpostazioni){ g.pausa = s.pausaMin; setOrario(g, steps[i], s); }
+    else setOre(g, steps[i]);
+  });
+}
+function ricalcolaOre(){
+  if (!state.giorni.length) return genera();
+  snap();
+  const s = readSettings();
+  state.settings = s;
+  const wf = state.weekFix || [];
+  let debito = s.recupero ? Math.round(s.creditoOre*60) : 0;
+  raggruppa().forEach((week, wi) => {
+    const fisso = wf[wi] && state.weekTargets[wi] != null;       // obiettivo scritto a mano: non si tocca
+    const target = fisso ? state.weekTargets[wi] : baseMin(s) + extraRecupero(s, debito);
+    state.weekTargets[wi] = target;
+    distribuisciSettimana(week, target, s, true);
+    debito = arretratoDopo(s, debito, fisso, week.reduce((sum,g) => sum + oreGiorno(g), 0));
+  });
+  save();
+  render();
+}
+
+function raggruppa(){
+  const out = [];
+  for (let i=0;i<state.giorni.length;i+=7) out.push(state.giorni.slice(i,i+7));
+  return out;
+}
+
+/* ---------- RENDER ---------- */
+function targetSett(wi){
+  return state.weekTargets[wi] ?? Math.round(state.settings.oreSettimanali*60);
+}
+function render(){
+  const out = $('output');
+  out.innerHTML = '';
+  riassunto();
+  if (!state.giorni.length){
+    out.innerHTML = '<div class="card empty">Nessun orario. Premi <strong>Genera orario</strong>.</div>';
+    return;
+  }
+  const weeks = raggruppa();
+  weeks.forEach((w,i) => out.appendChild(weekEl(w,i)));
+  const riep = document.createElement('section');
+  riep.className = 'card'; riep.id = 'riepilogo';
+  out.appendChild(riep);
+  aggiornaTotali();
+
+  const first = fromISO(state.giorni[0].data);
+  const last  = fromISO(state.giorni[state.giorni.length-1].data);
+  $('printSub').textContent =
+    fmtRange(first, last) + ' — ' + state.settings.oreSettimanali + ' ore/settimana';
+  if (!meseVisto || !meseHaDati()) centraMese();
+  if (!$('vistaHome').hidden) renderCalendario();
+}
+
+function aggiornaTotali(){
+  const weeks = raggruppa();
+  const st = state.settings, wf = state.weekFix || [];
+  let arr = st.recupero ? Math.round(st.creditoOre*60) : 0;
+  document.querySelectorAll('#output .week').forEach(card => {
+    const wi = +card.dataset.w;
+    const week = weeks[wi];
+    const tot = week.reduce((s,g) => s + oreGiorno(g), 0);
+    const target = targetSett(wi);
+    const extra = Math.max(0, target - baseMin(st));
+    arr = arretratoDopo(st, arr, !!wf[wi], tot);
+    const parti = [];
+    if (extra > 0) parti.push('+' + fmtDur(extra) + ' di recupero in questa settimana');
+    if (arr > 0) parti.push('da recuperare ancora: ' + fmtDur(arr));
+    card.querySelector('.cred').textContent = parti.length ? '⏳ ' + parti.join(' · ') : '';
+    const diff = tot - target;
+    let cls = 'ok', label;
+    if (diff < -0.5){ cls = 'warn'; label = 'mancano ' + fmtDur(-diff); }
+    else if (diff > 0.5){ cls = 'mid'; label = 'eccedenza ' + fmtDur(diff); }
+    else { label = '✓ obiettivo'; }
+    const t = card.querySelector('.tot');
+    t.className = 'tot ' + cls;
+    t.textContent = fmtDur(tot) + ' / ' + fmtDur(target) + ' — ' + label + ' · 💶 ' + rimb(tot);
+    const bar = card.querySelector('.bar');
+    bar.className = 'bar ' + cls;
+    bar.firstElementChild.style.width = clamp(target ? tot/target*100 : 0, 0, 100) + '%';
+    const oi = card.querySelector('.obj-in');
+    if (document.activeElement !== oi) oi.value = +(target/60).toFixed(2);
+  });
+  const riep = $('riepilogo');
+  if (!riep) return;
+  const tot = state.giorni.reduce((s,g) => s + oreGiorno(g), 0);
+  const lav = state.giorni.filter(g => g.tipo === 'lavoro' && oreGiorno(g) > 0).length;
+  const lib = state.giorni.length - lav;
+  riep.innerHTML = '<h2>Riepilogo</h2><div class="grid">' +
+    '<div class="stat"><b>' + fmtDur(tot) + '</b><small>Ore totali</small></div>' +
+    '<div class="stat"><b>' + rimb(tot) + '</b><small>Rimborso totale</small></div>' +
+    '<div class="stat"><b>' + weeks.length + '</b><small>Settimane</small></div>' +
+    '<div class="stat"><b>' + lav + '</b><small>Giorni lavorati</small></div>' +
+    '<div class="stat"><b>' + lib + '</b><small>Giorni liberi</small></div>' +
+    '</div>';
+}
+
+function weekEl(week, wi){
+  const card = document.createElement('section');
+  card.className = 'card week';
+  card.dataset.w = wi;
+  card.innerHTML =
+    '<div class="week-head"><h3>Settimana ' + fmtRange(fromISO(week[0].data), fromISO(week[week.length-1].data)) + '</h3>' +
+    '<div class="tot"></div></div><div class="bar"><i></i></div><div class="cred"></div>' +
+    '<div class="wtools no-print">' +
+      '<label class="obj">Obiettivo <input type="number" class="obj-in" min="0" max="100" step="0.5" inputmode="decimal" aria-label="Obiettivo ore della settimana"> h</label>' +
+      '<button type="button" data-act="bilancia" title="Ridistribuisci le ore sui giorni di lavoro">⚖️ Bilancia</button>' +
+      (wi > 0 ? '<button type="button" data-act="dupl" title="Copia giorni e orari dalla settimana precedente">⎘ Come prec.</button>' : '') +
+      '<button type="button" data-act="icsw" title="Esporta solo questa settimana">📅 Settimana</button>' +
+    '</div>';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'tw';
+  const tbl = document.createElement('table');
+  tbl.innerHTML = '<thead><tr>' +
+    '<th>Giorno</th><th>Ore</th><th>Stato</th><th>Inizio</th><th>Pausa (min)</th><th>Pausa alle</th><th>Fine</th><th>Note</th><th class="t-az no-print"></th>' +
+    '</tr></thead>';
+  const tb = document.createElement('tbody');
+  week.forEach((g,i) => tb.appendChild(rowEl(g, wi*7+i)));
+  tbl.appendChild(tb);
+  wrap.appendChild(tbl);
+  card.appendChild(wrap);
+  return card;
+}
+
+function rowEl(g, idx){
+  const tr = document.createElement('tr');
+  const d = fromISO(g.data);
+  if (g.dow === 0 || g.dow === 6) tr.classList.add('weekend');
+  if (g.festivo) tr.classList.add('fest');
+  tr.dataset.i = idx;
+
+  const badge = g.festivo ? '<span class="badge">' + esc(g.festivo) + '</span>' : '';
+  tr.innerHTML =
+    '<td class="c-day"><strong>' + GB[g.dow] + '</strong> ' + d.getDate() + ' ' + MESI[d.getMonth()] + badge +
+      '<button type="button" class="lk" data-act="lock"></button></td>' +
+    '<td class="c-ore"><div class="step">' +
+      '<button type="button" class="pm" data-act="meno" aria-label="Meno ore">−</button>' +
+      '<button type="button" class="val" data-act="ore" title="Tocca per scrivere le ore"></button>' +
+      '<button type="button" class="pm" data-act="piu" aria-label="Più ore">+</button></div></td>' +
+    '<td class="c-tipo" data-label="Stato"><select data-f="tipo" aria-label="Stato">' +
+      '<option value="lavoro"' + (g.tipo==='lavoro'?' selected':'') + '>Lavoro</option>' +
+      '<option value="riposo"' + (g.tipo==='riposo'?' selected':'') + '>Riposo</option>' +
+    '</select></td>' +
+    '<td class="c-ini" data-label="Inizio"><input type="time" data-f="inizio" aria-label="Inizio" value="' + esc(g.inizio) + '"></td>' +
+    '<td class="c-pausa" data-label="Pausa (min)"><input type="number" inputmode="numeric" data-f="pausa" aria-label="Pausa in minuti" value="' + esc(g.pausa) + '" min="0" max="240" step="15">' +
+      '<span class="pausa-win"></span></td>' +
+    '<td class="c-pora" data-label="Pausa alle"><input type="time" data-f="pausaOra" aria-label="Ora di inizio pausa"></td>' +
+    '<td class="c-fine" data-label="Fine"><input type="time" data-f="fine" aria-label="Fine" value="' + esc(g.fine) + '"></td>' +
+    '<td class="c-nota" data-label="Note"><input type="text" data-f="nota" aria-label="Note" value="' + esc(g.nota||'') + '" placeholder="—"></td>' +
+    '<td class="c-az no-print"><div class="az">' +
+      '<button type="button" data-act="copia" title="Copia questo orario sugli altri giorni di lavoro della settimana">⎘<span class="t"> Copia sugli altri</span></button>' +
+      '<button type="button" data-act="gcal" title="Aggiungi a Google Calendar">📅<span class="t"> Google Calendar</span></button>' +
+    '</div></td>';
+  aggiornaRiga(tr, g);
+  return tr;
+}
+
+/* aggiorna una riga SENZA ricostruirla (così la tastiera e il focus restano) */
+function aggiornaRiga(tr, g){
+  const s = state.settings;
+  const lav = g.tipo === 'lavoro';
+  const ore = oreGiorno(g);
+  tr.classList.toggle('rest', !lav);
+  tr.classList.toggle('sotto', lav && ore > 0 && ore < s.minGiorno*60);
+  tr.classList.toggle('sopra', lav && ore > s.maxGiorno*60);
+  ['inizio','pausa','fine'].forEach(f => { tr.querySelector('[data-f='+f+']').disabled = !lav; });
+  const po = tr.querySelector('[data-f=pausaOra]');
+  po.disabled = !lav || !g.pausa;
+  if (document.activeElement !== po) po.value = lav && g.pausa ? toTime(pausaStartMin(g)) : '';
+  po.classList.toggle('auto', !g.pausaOra);
+  const v = tr.querySelector('.val');
+  v.textContent = ore ? fmtDur(ore) : '—';
+  v.title = tr.classList.contains('sotto') ? 'Sotto il minimo giornaliero'
+          : tr.classList.contains('sopra') ? 'Sopra il massimo giornaliero' : 'Tocca per scrivere le ore';
+  tr.querySelector('.pausa-win').textContent = pausaWindow(g);
+  const lk = tr.querySelector('.lk');
+  lk.textContent = g.fix ? '🔒' : '🔓';
+  lk.classList.toggle('on', !!g.fix);
+  lk.title = g.fix ? 'Giorno bloccato: Ricalcola e Bilancia non lo toccano. Tocca per sbloccare'
+                   : 'Giorno libero: Ricalcola e Bilancia possono cambiarlo. Tocca per bloccarlo';
+}
+/* riporta nei campi i valori dello stato (dopo bilancia/copia/annulla) */
+function sincronizzaRiga(tr, g){
+  const q = f => tr.querySelector('[data-f='+f+']');
+  q('tipo').value = g.tipo; q('inizio').value = g.inizio; q('pausa').value = g.pausa;
+  q('fine').value = g.fine; q('nota').value = g.nota || '';
+  aggiornaRiga(tr, g);
+}
+function sincronizzaSettimana(wi){
+  const card = document.querySelector('#output .week[data-w="' + wi + '"]');
+  if (!card) return;
+  card.querySelectorAll('tr[data-i]').forEach(tr => sincronizzaRiga(tr, state.giorni[+tr.dataset.i]));
+}
+/* ridistribuisce l'obiettivo sui giorni non bloccati, tenendo gli inizi scelti */
+function bilancia(wi){
+  distribuisciSettimana(raggruppa()[wi], targetSett(wi), state.settings, false);
+  sincronizzaSettimana(wi);
+}
+
+/* ---------- IMPOSTAZIONI UI ---------- */
+function buildRiposo(sel){
+  const row = $('riposoRow');
+  row.innerHTML = '';
+  [1,2,3,4,5,6,0].forEach(v => {
+    const l = document.createElement('label');
+    l.innerHTML = '<input type="checkbox" value="' + v + '"' +
+      (sel.includes(v) ? ' checked' : '') + '><span>' + GB[v] + '</span>';
+    row.appendChild(l);
+  });
+}
+function parseFestivi(txt){
+  const out = [];
+  String(txt||'').split('\n').forEach(line => {
+    line = line.trim();
+    if (!line) return;
+    const m = line.match(/^(\*)?\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*(.*)$/);
+    if (!m) return;
+    out.push({
+      data: m[2] + '-' + pad(+m[3]) + '-' + pad(+m[4]),
+      nome: m[5].trim() || 'Festivo',
+      lavorabile: !!m[1]
+    });
+  });
+  return out;
+}
+function serializeFestivi(list){
+  return list.map(f => (f.lavorabile ? '* ' : '') + f.data + ' ' + f.nome).join('\n');
+}
+
+function readSettings(){
+  const s = {
+    oreSettimanali: +$('sOre').value,
+    dataInizio: $('sData').value,
+    settimane: +$('sSett').value,
+    oraInizio: $('sInizio').value,
+    pausaMin: +$('sPausa').value,
+    oraPausa: $('sOraPausa').value,
+    minGiorno: +$('sMin').value,
+    maxGiorno: +$('sMax').value,
+    granularita: +$('sGran').value,
+    recupero: $('sRecupero').checked,
+    creditoOre: +$('sCredito').value,
+    recuperoMax: +$('sRecMax').value,
+    auto: $('sAuto').checked,
+    calPausa: $('sCalPausa').checked,
+    titolo: $('sTitolo').value,
+    riposo: [...document.querySelectorAll('#riposoRow input:checked')].map(i => +i.value),
+    festivi: parseFestivi($('sFestivi').value)
+  };
+  const p = pulisciImpostazioni(s);
+  if (p.minGiorno > p.maxGiorno) p.minGiorno = p.maxGiorno;
+  return p;
+}
+function writeSettings(s){
+  $('sOre').value = s.oreSettimanali;
+  $('sData').value = s.dataInizio;
+  $('sSett').value = s.settimane;
+  $('sInizio').value = s.oraInizio;
+  $('sPausa').value = s.pausaMin;
+  $('sOraPausa').value = s.oraPausa;
+  $('sMin').value = s.minGiorno;
+  $('sMax').value = s.maxGiorno;
+  $('sGran').value = String(s.granularita);
+  $('sRecupero').checked = !!s.recupero;
+  $('sCredito').value = s.creditoOre;
+  $('sRecMax').value = s.recuperoMax;
+  $('sAuto').checked = !!s.auto;
+  $('sCalPausa').checked = !!s.calPausa;
+  $('sTitolo').value = s.titolo;
+  $('sFestivi').value = serializeFestivi(s.festivi || []);
+  buildRiposo(s.riposo || []);
+  riassunto();
+}
+function riassunto(){
+  const s = state.settings;
+  $('impRiassunto').textContent = s.oreSettimanali + ' h/sett. · ' + s.settimane + ' sett. · dal ' + itData(s.dataInizio);
+}
+
+/* ---------- PERSISTENZA ---------- */
+function save(){
+  try { localStorage.setItem(LS, JSON.stringify(state)); } catch(e){}
+}
+function load(){
+  try {
+    const raw = localStorage.getItem(LS);
+    if (!raw) return false;
+    const obj = JSON.parse(raw);
+    if (!obj || !obj.settings) return false;
+    state.settings = pulisciImpostazioni(obj.settings);
+    state.giorni = pulisciGiorni(obj.giorni) || [];
+    state.weekTargets = state.giorni.length && Array.isArray(obj.weekTargets)
+      ? obj.weekTargets.map(Number).filter(Number.isFinite) : [];
+    state.modificato = !!obj.modificato;
+    state.weekFix = Array.isArray(obj.weekFix) ? obj.weekFix.map(Boolean) : [];
+    return true;
+  } catch(e){ return false; }
+}
+
+/* ---------- EXPORT ---------- */
+function download(name, content, type){
+  const blob = new Blob([content], { type: type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function serve(){
+  if (state.giorni.length) return true;
+  alert('Prima genera un orario.');
+  return false;
+}
+
+function exportJson(){
+  if (!serve()) return;
+  download('orario.json', JSON.stringify(state, null, 2), 'application/json');
+}
+
+function csvCella(c){
+  c = String(c);
+  if (/^[=+\-@]/.test(c)) c = "'" + c;      // evita formule in Excel
+  return '"' + c.replace(/"/g, '""') + '"';
+}
+function exportCsv(){
+  if (!serve()) return;
+  const rows = [['Data','Giorno','Stato','Inizio','Pausa','Fine','Ore','Note']];
+  state.giorni.forEach(g => {
+    const ore = oreGiorno(g);
+    rows.push([
+      g.data,
+      GL[g.dow],
+      g.tipo === 'lavoro' ? 'Lavoro' : 'Riposo',
+      g.tipo === 'lavoro' ? g.inizio : '',
+      g.tipo === 'lavoro' ? g.pausa : '',
+      g.tipo === 'lavoro' ? g.fine : '',
+      (ore/60).toFixed(2).replace('.', ','),
+      g.nota || ''
+    ]);
+  });
+  const csv = '\uFEFF' + rows.map(r => r.map(csvCella).join(';')).join('\r\n');
+  download('orario.csv', csv, 'text/csv;charset=utf-8');
+}
+
+const icsEsc = s => String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+/* data+minuti dall'inizio del giorno -> AAAAMMGGTHHMMSS (gestisce i turni oltre mezzanotte) */
+const dtStr = (iso, min) => {
+  const d = addDays(fromISO(iso), Math.floor(min/1440));
+  const m = ((min % 1440) + 1440) % 1440;
+  return toISO(d).replace(/-/g,'') + 'T' + pad(Math.floor(m/60)) + pad(m%60) + '00';
+};
+function eventi(g, spezza){
+  if (g.tipo !== 'lavoro' || oreGiorno(g) <= 0) return [];
+  const a = toMin(g.inizio);
+  let b = toMin(g.fine);
+  if (b <= a) b += 1440;
+  if (spezza && g.pausa > 0){
+    const ps = pausaStartMin(g), pe = ps + g.pausa, blocchi = [];
+    if (ps > a) blocchi.push([a, ps]);
+    if (b > pe) blocchi.push([pe, b]);
+    if (blocchi.length) return blocchi.map(x => ({ s: dtStr(g.data, x[0]), e: dtStr(g.data, x[1]) }));
+  }
+  return [{ s: dtStr(g.data, a), e: dtStr(g.data, b) }];
+}
+const titoloEvento = g => (state.settings.titolo || 'Lavoro') + (g.nota ? ' - ' + g.nota : '');
+function costruisciIcs(giorni){
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pianificatore Orario//IT','CALSCALE:GREGORIAN'];
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
+  let n = 0;
+  giorni.forEach(g => eventi(g, state.settings.calPausa).forEach((ev, i) => {
+    n++;
+    lines.push('BEGIN:VEVENT', 'UID:' + g.data + '-' + i + '@pianificatore-orario', 'DTSTAMP:' + stamp,
+      'DTSTART:' + ev.s, 'DTEND:' + ev.e, 'SUMMARY:' + icsEsc(titoloEvento(g)),
+      'DESCRIPTION:' + icsEsc(g.pausa ? 'Pausa ' + pausaWindow(g) : ''), 'END:VEVENT');
+  }));
+  lines.push('END:VCALENDAR');
+  return n ? lines.join('\r\n') : null;
+}
+/* Android: menu Condividi (scegli Calendar). Altrove: scarica il file */
+async function inviaIcs(giorni, nome){
+  const ics = costruisciIcs(giorni);
+  if (!ics){ alert('Nessun giorno di lavoro da esportare.'); return; }
+  try {
+    const file = new File([ics], nome, { type: 'text/calendar' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })){
+      await navigator.share({ files: [file], title: 'Orario di lavoro' });
+      return;
+    }
+  } catch(e){ if (e && e.name === 'AbortError') return; }
+  download(nome, ics, 'text/calendar;charset=utf-8');
+}
+function linkGoogle(g){
+  const ev = eventi(g, false)[0];
+  if (!ev) return null;
+  let tz = 'Europe/Rome';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch(e){}
+  const q = new URLSearchParams({
+    action: 'TEMPLATE', text: titoloEvento(g), dates: ev.s + '/' + ev.e,
+    details: g.pausa ? 'Pausa ' + pausaWindow(g) : '', ctz: tz
+  });
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+
+/* ---------- FESTIVI ITALIANI ---------- */
+function easter(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,
+        f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+        h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
+        l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+        mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;
+  return new Date(y, mo-1, da);
+}
+function addFestiviItaliani(){
+  const s = readSettings();
+  const anni = new Set();
+  const start = fromISO(s.dataInizio);
+  for (let i=0;i<s.settimane*7;i++) anni.add(addDays(start,i).getFullYear());
+  const fissi = [
+    ['01-01','Capodanno'], ['01-06','Epifania'], ['04-25','Liberazione'],
+    ['05-01','Lavoratori'], ['06-02','Repubblica'], ['08-15','Ferragosto'],
+    ['11-01','Ognissanti'], ['12-08','Immacolata'],
+    ['12-25','Natale'], ['12-26','S. Stefano']
+  ];
+  const nuovi = [];
+  anni.forEach(y => {
+    fissi.forEach(f => nuovi.push({ data: y + '-' + f[0], nome: f[1], lavorabile:false }));
+    const e = easter(y);
+    nuovi.push({ data: toISO(e), nome:'Pasqua', lavorabile:false });
+    nuovi.push({ data: toISO(addDays(e,1)), nome:'Pasquetta', lavorabile:false });
+  });
+  const esistenti = new Set(s.festivi.map(f => f.data));
+  const merged = s.festivi.concat(nuovi.filter(f => !esistenti.has(f.data)));
+  merged.sort((a,b) => a.data < b.data ? -1 : 1);
+  $('sFestivi').value = serializeFestivi(merged);
+  state.settings = readSettings(); save();
+}
+
+/* ---------- EVENTI ---------- */
+function bind(){
+  $('btnGenera').onclick = () => {
+    const c = state.giorni.length > 0;
+    if (c && !confirm('Generare un orario NUOVO da zero?\nLe tue modifiche saranno sostituite.\nPrima salvo una copia: la ritrovi in «Copie di sicurezza», in fondo alla pagina.')) return;
+    if (c) salvaCopia();
+    genera();
+    if (c) toast('Copia salvata · orario nuovo generato');
+  };
+  $('btnEstendi').onclick = estendiOrario;
+  $('btnSalvaCopia').onclick = () => toast(salvaCopia() ? 'Copia salvata' : 'Niente da salvare');
+  $('copieLista').addEventListener('click', e => {
+    const b = e.target.closest('[data-copia]');
+    if (b) ripristinaCopia(+b.dataset.copia);
+  });
+  $('btnRicalcola').onclick = ricalcolaOre;
+  $('btnStampa').onclick = apriStampa;
+  $('btnXlsx').onclick = esportaXlsx;
+  $('btnJson').onclick = exportJson;
+  $('btnCsv').onclick = exportCsv;
+  $('btnGcal').onclick = () => { if (serve()) inviaIcs(state.giorni, 'orario.ics'); };
+  $('btnIcs').onclick = () => {
+    if (!serve()) return;
+    const ics = costruisciIcs(state.giorni);
+    if (!ics) { alert('Nessun giorno di lavoro da esportare.'); return; }
+    download('orario.ics', ics, 'text/calendar;charset=utf-8');
+  };
+  $('btnUndo').onclick = annulla;
+  $('btnRedo').onclick = ripeti;
+  $('btnFestiviIta').onclick = addFestiviItaliani;
+
+  $('btnReset').onclick = () => {
+    if (!confirm('Ripristinare tutte le impostazioni predefinite? L\'orario attuale verrà rigenerato.')) return;
+    salvaCopia();
+    snap();
+    state = { settings: defaultSettings(), giorni: [], weekTargets: [], modificato: false };
+    writeSettings(state.settings);
+    genera();
+  };
+
+  /* le impostazioni si salvano a ogni modifica */
+  $('impCard').addEventListener('change', () => {
+    state.settings = readSettings();
+    riassunto();
+    save();
+  });
+
+  const fileInput = $('fileInput');
+  $('btnImport').onclick = () => fileInput.click();
+  fileInput.onchange = () => {
+    const f = fileInput.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const obj = JSON.parse(r.result);
+        const giorni = obj && obj.settings ? pulisciGiorni(obj.giorni) : null;
+        if (!giorni) throw 0;
+        snap();
+        state.settings = pulisciImpostazioni(obj.settings);
+        state.giorni = giorni;
+        state.weekTargets = Array.isArray(obj.weekTargets) ? obj.weekTargets.map(Number).filter(Number.isFinite) : [];
+        state.weekFix = Array.isArray(obj.weekFix) ? obj.weekFix.map(Boolean) : [];
+        state.modificato = true;
+        writeSettings(state.settings);
+        save();
+        render();
+      } catch(e){ alert('File JSON non valido.'); }
+    };
+    r.readAsText(f);
+    fileInput.value = '';
+  };
+
+  /* modifica inline: aggiorna solo riga e totali (focus e tastiera restano) */
+  const out = $('output');
+  const fatto = () => { state.modificato = true; aggiornaTotali(); save(); };
+
+  out.addEventListener('change', e => {
+    const oi = e.target.closest('.obj-in');
+    if (oi){
+      const wi = +oi.closest('.week').dataset.w;
+      snap();
+      state.weekTargets[wi] = Math.round(clamp(+oi.value || 0, 0, 100) * 60);
+      if (!state.weekFix) state.weekFix = [];
+      state.weekFix[wi] = true;
+      if (state.settings.auto) bilancia(wi);
+      return fatto();
+    }
+    const tr = e.target.closest('tr[data-i]');
+    if (!tr) return;
+    const g = state.giorni[+tr.dataset.i];
+    if (!g) return;
+    const wi = +tr.closest('.week').dataset.w;
+    const f = e.target.dataset.f;
+    snap();
+    if (f === 'tipo')   g.tipo = e.target.value === 'lavoro' ? 'lavoro' : 'riposo';
+    if (f === 'inizio') g.inizio = RE_ORA.test(e.target.value) ? e.target.value : '09:00';
+    if (f === 'fine')   g.fine = RE_ORA.test(e.target.value) ? e.target.value : '17:00';
+    if (f === 'pausa')  g.pausa = clamp(Math.round(+e.target.value) || 0, 0, 240);
+    if (f === 'nota')   g.nota = e.target.value.slice(0,200);
+    if (f === 'pausaOra') g.pausaOra = RE_ORA.test(e.target.value) ? e.target.value : '';
+    if (f === 'inizio' || f === 'fine' || f === 'pausa') g.fix = true;
+    if (f === 'tipo' && g.tipo === 'lavoro') g.fix = false;
+    if (f === 'tipo' && state.settings.auto) bilancia(wi); else sincronizzaRiga(tr, g);
+    fatto();
+  });
+
+  out.addEventListener('click', e => {
+    const bt = e.target.closest('button[data-act]');
+    if (!bt) return;
+    const act = bt.dataset.act;
+    const card = bt.closest('.week');
+    const wi = +card.dataset.w;
+    const week = raggruppa()[wi];
+    const tr = bt.closest('tr[data-i]');
+    const g = tr ? state.giorni[+tr.dataset.i] : null;
+    const step = state.settings.granularita;
+
+    if (act === 'meno' || act === 'piu' || act === 'ore'){
+      let o = oreGiorno(g);
+      if (act === 'ore'){
+        const x = prompt('Ore del giorno (es. 6,5 oppure 6:30). 0 = riposo', Math.floor(o/60) + ':' + pad(o%60));
+        if (x === null) return;
+        o = parseOre(x);
+        if (o === null){ alert('Non ho capito. Scrivi per esempio 6,5 oppure 6:30'); return; }
+      } else o += act === 'piu' ? step : -step;
+      snap();
+      o = clamp(o, 0, 16*60);
+      if (o <= 0) g.tipo = 'riposo'; else { g.tipo = 'lavoro'; setOre(g, o); }
+      g.fix = o > 0;
+      sincronizzaRiga(tr, g);
+    } else if (act === 'copia'){
+      if (g.tipo !== 'lavoro') return;
+      snap();
+      g.fix = true;
+      week.forEach(h => { if (h !== g && h.tipo === 'lavoro'){ h.inizio = g.inizio; h.pausa = g.pausa; h.fine = g.fine; h.pausaOra = g.pausaOra || ''; h.fix = true; } });
+      sincronizzaSettimana(wi);
+    } else if (act === 'gcal'){
+      const url = linkGoogle(g);
+      if (!url){ alert('Questo giorno è di riposo: non c\'è nulla da aggiungere.'); return; }
+      window.open(url, '_blank', 'noopener');
+      return;
+    } else if (act === 'lock'){
+      snap(); g.fix = !g.fix; sincronizzaRiga(tr, g);
+    } else if (act === 'bilancia'){
+      snap(); bilancia(wi);
+    } else if (act === 'dupl'){
+      snap();
+      const prec = raggruppa()[wi-1];
+      week.forEach((h,i) => {
+        if (h.festivo && !h.festLav) return;
+        h.tipo = prec[i].tipo; h.inizio = prec[i].inizio; h.fine = prec[i].fine; h.pausa = prec[i].pausa;
+        h.pausaOra = prec[i].pausaOra || '';
+        h.fix = h.tipo === 'lavoro';
+      });
+      sincronizzaSettimana(wi);
+    } else if (act === 'icsw'){
+      inviaIcs(week, 'orario-settimana-' + week[0].data + '.ics');
+      return;
+    }
+    fatto();
+  });
+}
+
+/* ---------- AVVIO ---------- */
+/* ---------- PREFERENZE DI INTERFACCIA ---------- */
+const LS_UI = 'pianificatore_orario_ui';
+const UI_PREDEFINITE = { tema:'auto', colore:'blu', orari:false, sigma:true, dec:false, tariffa:5, avvio:'calendario' };
+const ui = Object.assign({}, UI_PREDEFINITE);
+const COLORI = { blu:['#2563eb','#60a5fa'], verde:['#15803d','#4ade80'], arancio:['#c2570c','#fb923c'], viola:['#7c3aed','#a78bfa'], petrolio:['#0f766e','#2dd4bf'] };
+function leggiUi(){
+  try {
+    const o = JSON.parse(localStorage.getItem(LS_UI));
+    if (o && typeof o === 'object'){
+      if (['auto','chiaro','scuro'].includes(o.tema)) ui.tema = o.tema;
+      if (COLORI[o.colore]) ui.colore = o.colore;
+      if (['calendario','modifica'].includes(o.avvio)) ui.avvio = o.avvio;
+      if (typeof o.tariffa === 'number' && o.tariffa >= 0 && o.tariffa <= 1000) ui.tariffa = o.tariffa;
+      ['orari','sigma','dec'].forEach(k => { if (typeof o[k] === 'boolean') ui[k] = o[k]; });
+    }
+  } catch(e){}
+}
+function salvaUi(){ try { localStorage.setItem(LS_UI, JSON.stringify(ui)); } catch(e){} }
+function applicaTema(){
+  const root = document.documentElement;
+  if (ui.tema === 'auto') root.removeAttribute('data-theme');
+  else root.setAttribute('data-theme', ui.tema === 'scuro' ? 'dark' : 'light');
+  const scuro = ui.tema === 'scuro' || (ui.tema === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const c = COLORI[ui.colore] || COLORI.blu;
+  root.style.setProperty('--btn', c[0]);
+  root.style.setProperty('--hdr', c[0]);
+  root.style.setProperty('--accent', scuro ? c[1] : c[0]);
+  root.style.colorScheme = ui.tema === 'auto' ? 'light dark' : (scuro ? 'dark' : 'light');
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m) m.setAttribute('content', c[0]);
+}
+function sincronizzaConfig(){
+  document.querySelectorAll('#segTema button').forEach(b => b.classList.toggle('on', b.dataset.tema === ui.tema));
+  document.querySelectorAll('#segAvvio button').forEach(b => b.classList.toggle('on', b.dataset.avvio === ui.avvio));
+  document.querySelectorAll('#swColore button').forEach(b => b.classList.toggle('on', b.dataset.col === ui.colore));
+  $('cSigma').checked = ui.sigma; $('cOrari').checked = ui.orari; $('cDec').checked = ui.dec; $('cTariffa').value = ui.tariffa;
+}
+function ridisegna(){
+  const y = window.scrollY;
+  if (state.giorni.length) render();
+  if (!$('vistaHome').hidden) renderCalendario();
+  window.scrollTo(0, y);
+}
+
+/* ---------- CALENDARIO DEL MESE ---------- */
+const NOMI_MESE = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+let meseVisto = null;
+function indiceGiorni(){ const m = new Map(); state.giorni.forEach((g,i) => m.set(g.data, {g, i})); return m; }
+function centraMese(){
+  const oggi = new Date();
+  if (!state.giorni.length || indiceGiorni().has(toISO(oggi))) { meseVisto = { y: oggi.getFullYear(), m: oggi.getMonth() }; return; }
+  const d = fromISO(state.giorni[0].data);
+  meseVisto = { y: d.getFullYear(), m: d.getMonth() };
+}
+function meseHaDati(){
+  if (!meseVisto) return false;
+  const pre = meseVisto.y + '-' + pad(meseVisto.m + 1) + '-';
+  return state.giorni.some(g => g.data.startsWith(pre));
+}
+function arretratoFinale(){
+  const st = state.settings, wf = state.weekFix || [];
+  let arr = st.recupero ? Math.round(st.creditoOre*60) : 0;
+  raggruppa().forEach((w, wi) => { arr = arretratoDopo(st, arr, !!wf[wi], w.reduce((s,g) => s + oreGiorno(g), 0)); });
+  return arr;
+}
+const oraCorta = t => t.replace(/^0/, '').replace(/:00$/, '');
+function renderCalendario(){
+  if (!meseVisto) centraMese();
+  const y = meseVisto.y, m = meseVisto.m;
+  const idx = indiceGiorni(), oggi = toISO(new Date());
+  const maxMin = Math.max(1, state.settings.maxGiorno*60);
+  $('calTitolo').textContent = NOMI_MESE[m] + ' ' + y;
+  $('printHome').textContent = 'Orario di lavoro — ' + NOMI_MESE[m] + ' ' + y;
+  let h = ['LUN','MAR','MER','GIO','VEN','SAB','DOM'].map(x => '<div class="cal-h">' + x + '</div>').join('');
+  if (ui.sigma) h += '<div class="cal-h">Σ</div>';
+  const start = mondayOf(new Date(y, m, 1));
+  let oreMese = 0, giorniMese = 0;
+  const fest = [];
+  for (let r = 0; r < 6; r++){
+    let totSett = 0, daMese = false, righe = '';
+    for (let c = 0; c < 7; c++){
+      const d = addDays(start, r*7 + c), iso = toISO(d), inM = d.getMonth() === m;
+      if (inM) daMese = true;
+      const info = idx.get(iso), g = info && info.g;
+      const ore = g ? oreGiorno(g) : 0;
+      totSett += ore;
+      if (inM && ore > 0){ oreMese += ore; giorniMese++; }
+      if (inM && g && g.festivo) fest.push(d.getDate() + ' ' + g.festivo);
+      const cl = ['cal-d'];
+      if (!inM) cl.push('fuori');
+      if (c >= 5) cl.push('we');
+      if (iso === oggi) cl.push('oggi');
+      if (ore > 0) cl.push('lav');
+      let inner = '<span class="n">' + d.getDate() + '</span>';
+      if (g && g.festivo) inner += '<i class="fest"></i>';
+      if (ore > 0){
+        inner += '<b class="h">' + fmtDur(ore) + '</b>';
+        if (ui.orari) inner += '<small>' + oraCorta(g.inizio) + '–' + oraCorta(g.fine) + '</small>';
+      }
+      if (g){
+        const et = GL[d.getDay()] + ' ' + d.getDate() + ' ' + NOMI_MESE[d.getMonth()] + (ore > 0 ? ', ' + fmtDur(ore) : ', riposo');
+        const stile = ore > 0 ? ' style="--p:' + Math.round(10 + 30*Math.min(1, ore/maxMin)) + '%"' : '';
+        righe += '<button type="button" class="' + cl.join(' ') + '" data-i="' + info.i + '"' + stile + ' aria-label="' + esc(et) + '">' + inner + '</button>';
+      } else {
+        righe += '<div class="' + cl.join(' ') + '">' + inner + '</div>';
+      }
+    }
+    if (!daMese) break;
+    h += righe + (ui.sigma ? '<div class="cal-s">' + (totSett ? fmtDur(totSett) : '') + '</div>' : '');
+  }
+  const gr = $('calGriglia');
+  gr.className = 'cal-grid' + (ui.sigma ? ' sig' : '');
+  gr.innerHTML = h;
+  $('calFest').textContent = fest.length ? '🟠 ' + fest.join(' · ') : '';
+  const tiles = [['Ore del mese', fmtDur(oreMese)], ['💶 Rimborso mese', rimb(oreMese)], ['Giorni di lavoro', String(giorniMese)],
+                 ['Media al giorno', giorniMese ? fmtDur(oreMese/giorniMese) : '—']];
+  const arr = arretratoFinale();
+  if (arr > 0) tiles.push(['⏳ Da recuperare', fmtDur(arr)]);
+  promemoria();
+  $('calStat').innerHTML = tiles.map(x => '<div class="stat"><b>' + x[1] + '</b><small>' + x[0] + '</small></div>').join('');
+  if (state.giorni.length){
+    const f = fromISO(state.giorni[0].data), l = fromISO(state.giorni[state.giorni.length-1].data);
+    const n = y*12 + m;
+    $('calPrev').disabled = n <= f.getFullYear()*12 + f.getMonth();
+    $('calNext').disabled = n >= l.getFullYear()*12 + l.getMonth();
+  }
+}
+function promemoria(){
+  const el = $('memo'); el.hidden = true;
+  const n = new Date(); if (n.getDate() > 7 || !state.giorni.length) return;
+  const d = new Date(n.getFullYear(), n.getMonth() - 1, 1), k = d.getFullYear() + '-' + pad(d.getMonth() + 1);
+  try { if (localStorage.getItem('pianificatore_orario_memo') === k) return; } catch(e){}
+  const gg = state.giorni.filter(g => { const x = fromISO(g.data); return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth(); });
+  const tot = gg.reduce((s,g) => s + oreGiorno(g), 0);
+  if (!tot) return;
+  $('memoT').textContent = '📨 Riepilogo di ' + NOMI_MESE[d.getMonth()] + ': ' + fmtDur(tot) + (ui.tariffa ? ' · ' + rimb(tot) : '');
+  $('memoB').onclick = () => { stp.lay = 'asl'; stp.per = 'prec'; salvaSt(); apriStampa(); };
+  $('memoX').onclick = () => { try { localStorage.setItem('pianificatore_orario_memo', k); } catch(e){} el.hidden = true; };
+  el.hidden = false;
+}
+function spostaMese(dm){
+  let m = meseVisto.m + dm, y = meseVisto.y;
+  if (m < 0){ m = 11; y--; } else if (m > 11){ m = 0; y++; }
+  if ((dm < 0 && $('calPrev').disabled) || (dm > 0 && $('calNext').disabled)) return;
+  meseVisto = { y, m };
+  renderCalendario();
+}
+
+/* ---------- STAMPA ed EXCEL ---------- */
+const LS_ST = 'pianificatore_orario_stampa';
+const ST_DEF = { lay:'asl', stile:'colore', per:'prec', rimb:true, note:true, logo:true, nome:'Lorenzo Baudino', dest:'SerD', mese:'', sertOre:25, sertMax:8, extra:false };
+const stp = Object.assign({}, ST_DEF);
+function leggiSt(){
+  try {
+    const o = JSON.parse(localStorage.getItem(LS_ST));
+    if (!o || typeof o !== 'object') return;
+    if (['tabella','calendario','cartellino','compatto','riepilogo','asl'].includes(o.lay)) stp.lay = o.lay;
+    if (['colore','bn','elegante'].includes(o.stile)) stp.stile = o.stile;
+    if (['tutto','mese','prec','scelto'].includes(o.per)) stp.per = o.per;
+    ['nome','dest'].forEach(k => { if (typeof o[k] === 'string' && o[k].trim()) stp[k] = o[k].slice(0,80); });
+    if (/^ser\.?t$/i.test(stp.dest.trim())) stp.dest = 'SerD';
+    if (typeof o.sertOre === 'number' && o.sertOre >= 1 && o.sertOre <= 60) stp.sertOre = o.sertOre;
+    if (typeof o.sertMax === 'number' && o.sertMax >= 1 && o.sertMax <= 16) stp.sertMax = o.sertMax;
+    if (typeof o.mese === 'string' && /^\d{4}-\d{2}$/.test(o.mese)) stp.mese = o.mese;
+    ['rimb','note','logo','extra'].forEach(k => { if (typeof o[k] === 'boolean') stp[k] = o[k]; });
+  } catch(e){}
+}
+function salvaSt(){ try { localStorage.setItem(LS_ST, JSON.stringify(stp)); } catch(e){} }
+function meseRiep(){
+  if (stp.per === 'scelto' && /^\d{4}-\d{2}$/.test(stp.mese)){ const [y,m] = stp.mese.split('-').map(Number); return { y, m: m-1 }; }
+  if (stp.per === 'mese' && meseVisto) return { y: meseVisto.y, m: meseVisto.m };
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1);
+  return { y: d.getFullYear(), m: d.getMonth() };
+}
+function giorniStampa(){
+  if (stp.per === 'tutto') return state.giorni;
+  const { y, m } = meseRiep();
+  return state.giorni.filter(g => { const d = fromISO(g.data); return d.getFullYear() === y && d.getMonth() === m; });
+}
+/* Piano SerD: calcolato solo per la stampa, NON modifica l'orario dell'app.
+   Regole: mai domeniche né festivi, massimo N ore al giorno, ogni settimana esattamente X ore (se i giorni disponibili bastano). */
+function pianoSettimanaSert(week){
+  const st = state.settings, lim = Math.round(stp.sertOre * 60), maxMin = Math.round(stp.sertMax * 60);
+  const step = (lim % 60 === 0 && maxMin % 60 === 0) ? 60 : (st.granularita || 30);   // ore piene (:00) quando i conti tornano
+  const copia = week.map(g => ({ data:g.data, dow:g.dow, pos:g.pos, festivo:g.festivo, nota:g.nota || '', tipo:'riposo', inizio:st.oraInizio, fine:st.oraInizio, pausa:st.pausaMin }));
+  const festVero = d => d.festivo && !/chiusura|vigilia/i.test(d.festivo);   // il 24 dicembre non è festivo in Italia
+  const elig = copia.filter(d => d.dow !== 0 && !festVero(d));
+  const orig = new Map(week.map(g => [g.data, g]));
+  const gia = elig.filter(d => orig.get(d.data).tipo === 'lavoro' && oreGiorno(orig.get(d.data)) > 0).sort((x,y) => x.pos - y.pos);
+  const altri = elig.filter(d => !gia.includes(d) && d.dow !== 6).sort((x,y) => x.pos - y.pos);
+  const sab = elig.filter(d => !gia.includes(d) && d.dow === 6);
+  const cand = gia.concat(altri, sab);
+  const need = Math.min(cand.length, Math.max(gia.length, Math.ceil(lim / maxMin), 1));
+  const scelti = cand.slice(0, need).sort((x,y) => x.pos - y.pos);
+  const ore = distribuisci(lim, scelti.length, step, maxMin);
+  scelti.forEach((d,i) => {
+    if (ore[i] <= 0) return;
+    d.tipo = 'lavoro';
+    const a = toMin(st.oraInizio);
+    d.inizio = toTime(a); d.fine = toTime(a + ore[i] + d.pausa);
+  });
+  return copia;
+}
+function settimaneSert(){
+  const gg = giorniStampa(), set = new Set(gg.map(g => g.data)), lim = Math.round(stp.sertOre * 60);
+  const out = [];
+  raggruppa().forEach(w0 => {
+    if (!w0.some(g => set.has(g.data))) return;
+    const w = pianoSettimanaSert(w0);
+    const tot = w.reduce((s,g) => s + oreGiorno(g), 0);
+    out.push({ w, tot, ok: tot === lim, nel: w.filter(g => set.has(g.data)) });
+  });
+  return out;
+}
+function settimaneDi(gg){
+  const m = new Map();
+  gg.forEach(g => { const k = toISO(mondayOf(fromISO(g.data))); if (!m.has(k)) m.set(k, []); m.get(k).push(g); });
+  return [...m.values()];
+}
+const dm = iso => { const d = fromISO(iso); return d.getDate() + ' ' + MESI[d.getMonth()]; };
+function docAsl(){
+  const mr = meseRiep(), nGg = new Date(mr.y, mr.m + 1, 0).getDate(), ex = stp.extra, GS = 'DLMMGVS';
+  const map = new Map(); settimaneSert().forEach(s => s.nel.forEach(g => map.set(g.data, g)));
+  let tot = 0, rows = '';
+  for (let d = 1; d <= 31; d++){
+    const g = d <= nGg ? map.get(mr.y + '-' + pad(mr.m + 1) + '-' + pad(d)) : null, ore = g ? oreGiorno(g) : 0;
+    tot += ore;
+    const dow = d <= nGg ? new Date(mr.y, mr.m, d).getDay() : -1;
+    rows += '<tr><td class="g">' + d + (ex && dow >= 0 ? ' <i>' + GS[dow] + '</i>' : '') + '</td><td>' + (ore ? g.inizio : '') + '</td><td>' + (ore ? g.fine : '') + '</td>' +
+      (ex ? '<td class="s">' + (ore ? g.pausa + '′' : '') + '</td><td class="s">' + (ore ? fmtDur(ore) : '') + '</td>' : '') + '<td></td></tr>';
+  }
+  const css = '@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{margin:0;font:12px/1.3 Arial,Helvetica,sans-serif;color:#000}@media screen{body{padding:8mm}}' +
+    '.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #000;padding-bottom:5px}.top .lg{display:flex;align-items:center;gap:12px}.top .lg img{height:15mm}.top h1{margin:0;font-size:26px;letter-spacing:.5px}.top .az{font-size:11px;font-style:italic;color:#333}' +
+    '.top .ind{text-align:right;font-size:9.5px;font-style:italic;line-height:1.5}.inv{margin:7px 0 6px;font-size:12.5px}' +
+    '.id{display:flex;gap:14px;font-size:12px;margin-bottom:4px}.id span{flex:1;border-bottom:1px solid #000;padding:0 4px 1px;min-height:17px}.id .l{flex:none;border:0;padding:0}.id u{text-decoration:underline}' +
+    'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #000;height:5.5mm;padding:0 5px;text-align:center;font-size:12px}th{font-weight:400;font-size:11.5px;height:7mm}' +
+    'td.g{text-align:center;font-size:11px;width:10%}td.g i{font-size:8.5px;color:#444;font-style:normal}td.s{font-size:10.5px;width:9%}' +
+    '.tt{margin:5px 0 0;text-align:right;font-size:11px}.ft{margin-top:6px;text-align:right;font-size:12.5px;height:13mm}.ft div{display:inline-block;min-width:80mm;text-align:center}' +
+    '.bt{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px}.bt .rg img{height:11mm;display:block}.bt .rg div{border-top:1px solid #000;margin-top:2px;padding-top:1px;font-size:9px;width:62mm}.bt .sn{display:flex;flex-direction:column;align-items:flex-end;gap:1.5mm;width:80mm}.bt .sn img.vs{align-self:center}.bt .sn img{height:13mm;display:block}.bt .sn img.vs{height:16mm}.lollo{text-align:center;font-size:8px;color:#888;margin-top:3px}';
+  return '<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Foglio presenze</title><style>' + css + '</style></head><body>' +
+    '<div class="top"><div class="lg"><img src="icone/logo-asl.png" alt="A.S.L. TO4 - Azienda Sanitaria Locale di Ciriè, Chivasso e Ivrea"></div><div class="ind">Sede legale: Via Po, 11 - 10034 CHIVASSO (TO) &nbsp; Tel. +39 011.9176666<br>Sede amministrativa: Via Aldisio, 2 - 10015 IVREA (TO) &nbsp; Tel. +39 0125.4141<br>www.aslto4.piemonte.it<br>P.I./Cod. Fisc. 09736160012</div></div>' +
+    '<p class="inv">Da inviare a dsprocatti@aslto4.piemonte.it entro il 5° giorno del mese successivo.</p>' +
+    '<div class="id"><span class="l"><u>TIS .Sig.</u></span><span style="flex:3">' + esc(stp.nome) + '</span><span class="l">ANNO</span><span>' + mr.y + '</span><span class="l">MESE</span><span style="flex:2">' + NOMI_MESE[mr.m] + '</span></div>' +
+    '<table><colgroup><col style="width:10%"><col style="width:' + (ex ? 16 : 22) + '%"><col style="width:' + (ex ? 16 : 22) + '%">' + (ex ? '<col style="width:9%"><col style="width:9%">' : '') + '<col></colgroup>' +
+    '<thead><tr><th></th><th>ORA ENTRATA</th><th>ORA USCITA</th>' + (ex ? '<th>PAUSA</th><th>ORE</th>' : '') + '<th>FIRMA</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    (ex ? '<p class="tt">Totale ore del mese: <b>' + fmtDur(tot) + '</b></p>' : '') +
+    '<div class="ft"><div>Firma Rappresentante Azienda/Tutor aziendale</div></div>' +
+    '<div class="bt"><div class="rg"><img src="icone/logo-regione.png" alt="Regione Piemonte"><div>www.regione.piemonte.it/sanita</div></div><div class="sn"><img class="vs" src="icone/logo-valsangone.png" alt="Ass. ValSangone Turismo"><img src="icone/logo-sanita.png" alt="una sanità in salute fa bene a tutti"></div></div><div class="lollo">by Lollo ®2026</div></body></html>';
+}
+function docStampa(){
+  if (stp.lay === 'asl') return docAsl();
+  const gg = giorniStampa();
+  if (!gg.length){ const mr = meseRiep(); return '<!doctype html><meta charset="utf-8"><body style="font:16px system-ui;padding:40px;color:#444">Nessun giorno in programma per ' + (stp.per === 'tutto' ? 'questo periodo' : NOMI_MESE[mr.m] + ' ' + mr.y) + '.<br>Scegli un altro periodo.</body>'; }
+  const land = stp.lay === 'calendario' || stp.lay === 'compatto';
+  const acc = (COLORI[ui.colore] || COLORI.blu)[0];
+  const sk = { colore:{c:acc, hb:acc, hf:'#fff', f:'system-ui,"Segoe UI",Roboto,sans-serif', ln:'#cbd5e1', rest:'#f1f5f9', tot:'#e8eefc', th:''},
+               bn:{c:'#000', hb:'#fff', hf:'#000', f:'system-ui,"Segoe UI",Roboto,sans-serif', ln:'#888', rest:'#eee', tot:'#ddd', th:'border-bottom:2px solid #000;'},
+               elegante:{c:'#1e2a4a', hb:'#fff', hf:'#1e2a4a', f:'Georgia,"Times New Roman",serif', ln:'#d9c9a3', rest:'#faf6ec', tot:'#f3ecd8', th:'border-bottom:2px solid #b08d3c;'} }[stp.stile];
+  const css = '@page{size:A4 ' + (land ? 'landscape' : 'portrait') + ';margin:10mm}*{box-sizing:border-box}' +
+    'body{margin:0;font:12px/1.35 ' + sk.f + ';color:#111}@media screen{body{padding:10mm}}' +
+    'header{display:flex;align-items:center;gap:10px;border-bottom:3px solid ' + sk.c + ';padding-bottom:6px;margin-bottom:8px}' +
+    'header img{width:46px;height:46px}h1{margin:0;font-size:20px;color:' + sk.c + '}.sub{color:#555;font-size:11px}' +
+    'h2{font-size:13px;margin:12px 0 4px;color:' + sk.c + ';display:flex;justify-content:space-between;break-after:avoid}h2 span{color:#111;font-weight:600}' +
+    'table{width:100%;border-collapse:collapse}tr{break-inside:avoid}' +
+    'th{background:' + sk.hb + ';color:' + sk.hf + ';text-align:left;padding:4px 6px;font-size:11px;' + sk.th + '}' +
+    'td{padding:4px 6px;border-bottom:1px solid ' + sk.ln + '}' +
+    'tr.r td{background:' + sk.rest + ';color:#666}tr.t td{background:' + sk.tot + ';font-weight:700}' +
+    '.n{text-align:right}.c{text-align:center}.rp{display:flex;gap:14px;margin:6px 0 10px}.rp div{flex:1;border:1px solid ' + sk.ln + ';border-radius:6px;padding:5px 8px}.rp small{display:block;color:#666;font-size:10px}.rp b{font-size:13px}' +
+    'table.cal td{border:1px solid ' + sk.ln + ';height:70px;vertical-align:top;width:12.5%;padding:3px 5px}table.cal th{text-align:center}' +
+    '.cal .out{background:' + sk.rest + ';color:#aaa}.cal .dn{font-weight:700;font-size:11px}.cal .h{font-size:15px;font-weight:700;color:' + sk.c + '}' +
+    '.cal .o{font-size:10px;color:#444}.cal .f{font-size:9.5px;color:#b45309}.cal .s{background:' + sk.tot + ';font-weight:700;text-align:center;vertical-align:middle}' +
+    'table.cmp td{text-align:center;font-size:10.5px}table.cmp td b{display:block;font-size:12px}' +
+    '.sig{display:flex;gap:36px;margin-top:34px;break-inside:avoid}.sig div{flex:1;border-top:1px solid #000;padding-top:3px;font-size:10.5px;color:#444;height:80px}.sig small{color:#000;font-size:11px}' +
+    'footer{margin-top:14px;font-size:10px;color:#666;text-align:center}section.m:not(:last-of-type){break-after:page}';
+  const tariffa = ui.tariffa;
+  const rc = m => stp.rimb ? '<td class="n">' + rimb(m) + '</td>' : '';
+  const rh = stp.rimb ? '<th class="n">Rimborso</th>' : '';
+  const nh = stp.note ? '<th>Note</th>' : '';
+  const nota = g => stp.note ? '<td>' + esc(g.nota || g.festivo || '') + '</td>' : '';
+  const tot = gg.reduce((s,g) => s + oreGiorno(g), 0);
+  let corpo = '';
+  if (stp.lay === 'tabella'){
+    settimaneDi(gg).forEach(w => {
+      const tw = w.reduce((s,g) => s + oreGiorno(g), 0);
+      corpo += '<h2>Settimana ' + dm(w[0].data) + ' – ' + dm(w[w.length-1].data) + ' ' + fromISO(w[0].data).getFullYear() + '<span>' + fmtDur(tw) + (stp.rimb ? ' · ' + rimb(tw) : '') + '</span></h2><table><thead><tr><th>Giorno</th><th>Stato</th><th class="c">Inizio</th><th class="c">Pausa</th><th class="c">Fine</th><th class="n">Ore</th>' + rh + nh + '</tr></thead><tbody>';
+      w.forEach(g => {
+        const ore = oreGiorno(g), lav = ore > 0;
+        corpo += '<tr' + (lav ? '' : ' class="r"') + '><td><b>' + GB[g.dow] + '</b> ' + dm(g.data) + '</td><td>' + (lav ? 'Lavoro' : 'Riposo') + '</td>' +
+          '<td class="c">' + (lav ? g.inizio : '') + '</td><td class="c">' + (lav ? g.pausa + ' min' : '') + '</td><td class="c">' + (lav ? g.fine : '') + '</td>' +
+          '<td class="n">' + (lav ? fmtDur(ore) : '—') + '</td>' + (stp.rimb ? '<td class="n">' + (lav ? rimb(ore) : '—') + '</td>' : '') + nota(g) + '</tr>';
+      });
+      corpo += '<tr class="t"><td colspan="5">Totale settimana</td><td class="n">' + fmtDur(tw) + '</td>' + rc(tw) + (stp.note ? '<td></td>' : '') + '</tr></tbody></table>';
+    });
+  } else if (stp.lay === 'cartellino'){
+    corpo += '<table><thead><tr><th>Data</th><th>Giorno</th><th class="c">Entrata</th><th class="c">Pausa</th><th class="c">Uscita</th><th class="n">Ore</th>' + rh + nh + '</tr></thead><tbody>';
+    gg.forEach(g => {
+      const ore = oreGiorno(g), lav = ore > 0;
+      corpo += '<tr' + (lav ? '' : ' class="r"') + '><td>' + itData(g.data) + '</td><td>' + GL[g.dow] + '</td><td class="c">' + (lav ? g.inizio : '—') + '</td><td class="c">' + (lav ? g.pausa + ' min' : '') + '</td><td class="c">' + (lav ? g.fine : '—') + '</td><td class="n">' + (lav ? fmtDur(ore) : '') + '</td>' + (stp.rimb ? '<td class="n">' + (lav ? rimb(ore) : '') + '</td>' : '') + nota(g) + '</tr>';
+    });
+    corpo += '<tr class="t"><td colspan="5">TOTALE</td><td class="n">' + fmtDur(tot) + '</td>' + rc(tot) + (stp.note ? '<td></td>' : '') + '</tr></tbody></table>' +
+      '<div class="sig"><div>Firma del lavoratore</div><div>Firma del responsabile</div><div>Data</div></div>';
+  } else if (stp.lay === 'riepilogo'){
+    const mr = meseRiep(), lim = Math.round(stp.sertOre * 60);
+    const etich = stp.per === 'tutto' ? 'Dal ' + itData(gg[0].data) + ' al ' + itData(gg[gg.length-1].data) : NOMI_MESE[mr.m] + ' ' + mr.y;
+    corpo += '<div class="rp"><div><small>Destinatario</small><b>' + esc(stp.dest || '—') + '</b></div><div><small>Lavoratore</small><b>' + esc(stp.nome || '________________') + '</b></div><div><small>Periodo di riferimento</small><b>' + esc(etich) + '</b></div></div>';
+    let totM = 0, giorniM = 0;
+    settimaneSert().forEach(s => {
+      const w = s.w;
+      corpo += '<h2>Settimana ' + dm(w[0].data) + ' – ' + dm(w[w.length-1].data) + ' ' + fromISO(w[0].data).getFullYear() + '<span>Totale settimana: ' + fmtDur(s.tot) + ' / ' + fmtDur(lim) + '</span></h2><table><thead><tr><th>Data</th><th>Giorno</th><th class="c">Dalle</th><th class="c">Alle</th><th class="c">Pausa</th><th class="n">Ore</th>' + nh + '</tr></thead><tbody>';
+      s.nel.filter(g => oreGiorno(g) > 0).forEach(g => { totM += oreGiorno(g); giorniM++; corpo += '<tr><td>' + itData(g.data) + '</td><td>' + GL[g.dow] + '</td><td class="c">' + g.inizio + '</td><td class="c">' + g.fine + '</td><td class="c">' + g.pausa + ' min</td><td class="n">' + fmtDur(oreGiorno(g)) + '</td>' + nota(g) + '</tr>'; });
+      const nelO = s.nel.reduce((x,g) => x + oreGiorno(g), 0);
+      if (s.nel.length < w.length) corpo += '<tr class="r"><td colspan="' + (stp.note ? 7 : 6) + '">Settimana a cavallo tra due mesi: ore di questo periodo ' + fmtDur(nelO) + '</td></tr>';
+      corpo += '</tbody></table>';
+    });
+    corpo += '<table style="width:auto;margin:14px 0 0 auto"><tbody><tr><td>Ore del periodo (' + giorniM + ' giorni)</td><td class="n"><b>' + fmtDur(totM) + '</b></td></tr>' +
+      (stp.rimb ? '<tr><td>Tariffa oraria</td><td class="n">' + ui.tariffa.toLocaleString('it-IT', {minimumFractionDigits:2}) + ' €</td></tr><tr class="t"><td>Importo da rimborsare</td><td class="n">' + rimb(totM) + '</td></tr>' : '') + '</tbody></table>' +
+      '<div class="sig"><div>Luogo e data</div><div>Firma del lavoratore<br><small>' + esc(stp.nome || '') + '</small></div><div>Firma del tutor</div></div>';
+  } else if (stp.lay === 'compatto'){
+    corpo += '<table class="cmp"><thead><tr><th>Settimana</th>' + ['LUN','MAR','MER','GIO','VEN','SAB','DOM'].map(x => '<th class="c">' + x + '</th>').join('') + '<th class="c">Totale</th></tr></thead><tbody>';
+    settimaneDi(gg).forEach(w => {
+      const mp = new Map(w.map(g => [g.dow, g]));
+      const tw = w.reduce((s,g) => s + oreGiorno(g), 0);
+      corpo += '<tr><td style="text-align:left">' + dm(w[0].data) + ' – ' + dm(w[w.length-1].data) + '</td>';
+      [1,2,3,4,5,6,0].forEach(dw => {
+        const g = mp.get(dw), ore = g ? oreGiorno(g) : 0;
+        corpo += ore > 0 ? '<td>' + dm(g.data).split(' ')[0] + ' · ' + g.inizio + '–' + g.fine + '<b>' + fmtDur(ore) + '</b></td>' : '<td style="color:#999;background:' + sk.rest + '">' + (g ? dm(g.data).split(' ')[0] + ' · ' + (g.festivo ? esc(g.festivo) : 'riposo') : '') + '</td>';
+      });
+      corpo += '<td><b>' + fmtDur(tw) + '</b>' + (stp.rimb ? rimb(tw) : '') + '</td></tr>';
+    });
+    corpo += '<tr class="t"><td colspan="8" style="text-align:right">Totale periodo</td><td>' + fmtDur(tot) + (stp.rimb ? '<br>' + rimb(tot) : '') + '</td></tr></tbody></table>';
+  } else {
+    const idx = new Map(gg.map(g => [g.data, g]));
+    const mesi = []; gg.forEach(g => { const d = fromISO(g.data), k = d.getFullYear()*12 + d.getMonth(); if (!mesi.includes(k)) mesi.push(k); });
+    mesi.forEach(k => {
+      const y = Math.floor(k/12), m = k % 12, start = mondayOf(new Date(y, m, 1));
+      let righe = '', oreM = 0;
+      for (let r = 0; r < 6; r++){
+        let ts = 0, dentro = false, tr = '';
+        for (let c = 0; c < 7; c++){
+          const d = addDays(start, r*7 + c), iso = toISO(d), inM = d.getMonth() === m;
+          if (inM) dentro = true;
+          const g = inM ? idx.get(iso) : null, ore = g ? oreGiorno(g) : 0;
+          ts += ore;
+          tr += '<td' + (inM ? '' : ' class="out"') + '><div class="dn">' + d.getDate() + '</div>' + (ore > 0 ? '<div class="h">' + fmtDur(ore) + '</div><div class="o">' + g.inizio + '–' + g.fine + '</div>' : '') + (g && g.festivo ? '<div class="f">' + esc(g.festivo) + '</div>' : '') + (stp.note && g && g.nota ? '<div class="o">' + esc(g.nota) + '</div>' : '') + '</td>';
+        }
+        if (!dentro) break;
+        oreM += ts;
+        righe += '<tr>' + tr + '<td class="s">' + (ts ? fmtDur(ts) : '') + '</td></tr>';
+      }
+      corpo += '<section class="m"><h2>' + NOMI_MESE[m] + ' ' + y + '<span>' + fmtDur(oreM) + (stp.rimb ? ' · ' + rimb(oreM) : '') + '</span></h2><table class="cal"><thead><tr>' + ['LUN','MAR','MER','GIO','VEN','SAB','DOM'].map(x => '<th>' + x + '</th>').join('') + '<th>Σ</th></tr></thead><tbody>' + righe + '</tbody></table></section>';
+    });
+  }
+  const sub = !gg.length ? '' : 'Dal ' + itData(gg[0].data) + ' al ' + itData(gg[gg.length-1].data) + ' · Totale ' + fmtDur(tot) + (stp.rimb ? ' · Rimborso ' + rimb(tot) + ' (' + tariffa.toLocaleString('it-IT') + ' €/h)' : '');
+  return '<!doctype html><html lang="it"><head><meta charset="utf-8"><title>' + (stp.lay === 'riepilogo' ? 'Riepilogo ore' : 'Orario di lavoro') + '</title><style>' + css + '</style></head><body>' +
+    '<header>' + (stp.logo ? '<img src="icone/logo-lollo.webp" alt="">' : '') + '<div><h1>' + (stp.lay === 'riepilogo' ? 'Riepilogo ore' : 'Orario di lavoro') + '</h1><div class="sub">' + esc(stp.lay === 'riepilogo' ? 'Riepilogo mensile delle ore svolte' : sub) + '</div></div></header>' + corpo +
+    '<footer>by Lollo ®2026</footer></body></html>';
+}
+function campiStampa(){
+  $('pMeseL').hidden = stp.per !== 'scelto';
+  const r = stp.lay === 'riepilogo' || stp.lay === 'asl';
+  $('pExtraL').hidden = stp.lay !== 'asl';
+  $('pNomeL').hidden = !r; $('pDestL').hidden = stp.lay !== 'riepilogo'; $('pSertL').hidden = !r; $('pSertML').hidden = !r;
+  const av = $('pAvv'); av.hidden = !r;
+  if (r){
+    const lim = Math.round(stp.sertOre * 60), ko = settimaneSert().filter(s => !s.ok);
+    av.className = 'avv ' + (ko.length ? 'ko' : 'ok');
+    $('pAvvT').textContent = ko.length
+      ? '⚠️ Regole SerD (mai festivi né domeniche, max ' + fmtDur(Math.round(stp.sertMax * 60)) + ' al giorno): ' + ko.map(s => dm(s.w[0].data) + '–' + dm(s.w[s.w.length-1].data) + ' = ' + fmtDur(s.tot) + (s.tot < lim ? ' (mancano ' + fmtDur(lim - s.tot) + ': i giorni disponibili non bastano)' : '')).join(' · ') + '.'
+      : '✅ Tutte le settimane sono a ' + fmtDur(lim) + ' con le regole SerD (mai festivi né domeniche, max ' + fmtDur(Math.round(stp.sertMax * 60)) + ' al giorno).';
+  }
+}
+function anteprima(){
+  if (!$('dlgStampa').open || !state.giorni.length) return;
+  campiStampa();
+  const f = $('pFrame'), land = stp.lay === 'calendario' || stp.lay === 'compatto', W = land ? 1123 : 794;
+  f.style.width = W + 'px';
+  f.onload = () => {
+    const sc = Math.min(1, ($('pWrap').clientWidth - 16) / W);
+    let h = 0; try { h = f.contentDocument.documentElement.scrollHeight; } catch(e){}
+    f.style.height = h + 'px'; f.style.transform = 'scale(' + sc + ')';
+    $('pBox').style.width = Math.round(W*sc) + 'px'; $('pBox').style.height = Math.round(h*sc) + 'px';
+  };
+  f.srcdoc = docStampa();
+}
+function apriStampa(){
+  if (!serve()) return;
+  if (!stp.mese){ const m = meseRiep(); stp.mese = m.y + '-' + pad(m.m + 1); }
+  $('pMese').value = stp.mese; $('pNome').value = stp.nome; $('pSert').value = stp.sertOre; $('pSertM').value = stp.sertMax; $('pDest').value = stp.dest;
+  $('pLay').value = stp.lay; $('pStile').value = stp.stile; $('pPer').value = stp.per;
+  $('pExtra').checked = stp.extra; $('pRimb').checked = stp.rimb; $('pNote').checked = stp.note; $('pLogo').checked = stp.logo;
+  $('dlgStampa').showModal();
+  setTimeout(anteprima, 30);
+}
+function stampaOra(){
+  const f = $('pFrame');
+  try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e){ window.print(); }
+}
+
+/* --- xlsx scritto a mano (nessuna libreria, funziona offline) --- */
+const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = -1; for (let i = 0; i < b.length; i++) c = CRCT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+function zipStore(files){
+  const enc = new TextEncoder(), parts = [], cen = [];
+  const u16 = v => [v & 255, (v >> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  let off = 0;
+  files.forEach(f => {
+    const nm = enc.encode(f.n), d = enc.encode(f.d), crc = crc32(d), sz = d.length;
+    const lh = new Uint8Array([0x50,0x4b,3,4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(nm.length), ...u16(0)]);
+    parts.push(lh, nm, d); cen.push({ nm, crc, sz, off }); off += lh.length + nm.length + sz;
+  });
+  const ini = off;
+  cen.forEach(c => {
+    const h = new Uint8Array([0x50,0x4b,1,2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(c.crc), ...u32(c.sz), ...u32(c.sz), ...u16(c.nm.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(c.off)]);
+    parts.push(h, c.nm); off += h.length + c.nm.length;
+  });
+  parts.push(new Uint8Array([0x50,0x4b,5,6, 0,0,0,0, ...u16(cen.length), ...u16(cen.length), ...u32(off - ini), ...u32(ini), 0,0]));
+  return new Blob(parts, { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+const colX = n => String.fromCharCode(65 + n);
+const serialeData = iso => { const [y,m,d] = iso.split('-').map(Number); return Math.round((Date.UTC(y, m-1, d) - Date.UTC(1899, 11, 30)) / 864e5); };
+const cT = (r, s, v) => '<c r="' + r + '" t="inlineStr" s="' + s + '"><is><t xml:space="preserve">' + esc(String(v)) + '</t></is></c>';
+const cN = (r, s, v) => '<c r="' + r + '" s="' + s + '"><v>' + v + '</v></c>';
+const cF = (r, s, f, v) => '<c r="' + r + '" s="' + s + '"><f>' + esc(f) + '</f><v>' + v + '</v></c>';
+function esportaXlsx(){
+  if (!serve()) return;
+  const gg = giorniStampa(), tar = ui.tariffa, n0 = 5, nL = n0 + gg.length - 1;
+  const rows1 = [];
+  rows1.push('<row r="1">' + cT('A1', 9, 'Orario di lavoro — by Lollo ®2026') + '</row>');
+  rows1.push('<row r="2">' + cT('A2', 6, 'Tariffa €/ora') + cN('B2', 5, tar) + '</row>');
+  rows1.push('<row r="4">' + ['Data','Giorno','Stato','Inizio','Pausa (min)','Fine','Ore','Rimborso €','Note'].map((h,i) => cT(colX(i) + '4', 1, h)).join('') + '</row>');
+  let totO = 0;
+  gg.forEach((g, i) => {
+    const r = n0 + i, ore = oreGiorno(g) / 60, lav = ore > 0; totO += ore;
+    const tm = s => { const m = toMin(s); return +(m / 1440).toFixed(6); };
+    rows1.push('<row r="' + r + '">' + cN('A' + r, 2, serialeData(g.data)) + cT('B' + r, 0, GL[g.dow]) + cT('C' + r, 0, lav ? 'Lavoro' : 'Riposo') +
+      (lav ? cN('D' + r, 3, tm(g.inizio)) + cN('E' + r, 10, g.pausa || 0) + cN('F' + r, 3, tm(g.fine)) : '') +
+      cN('G' + r, 4, +ore.toFixed(4)) + cF('H' + r, 5, 'G' + r + '*$B$2', +(ore * tar).toFixed(4)) + cT('I' + r, 0, g.nota || g.festivo || '') + '</row>');
+  });
+  const rt = nL + 1;
+  rows1.push('<row r="' + rt + '">' + cT('A' + rt, 6, 'Totale') + cF('G' + rt, 7, 'SUM(G' + n0 + ':G' + nL + ')', +totO.toFixed(4)) + cF('H' + rt, 8, 'SUM(H' + n0 + ':H' + nL + ')', +(totO * tar).toFixed(4)) + '</row>');
+  const sheet1 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+    '<cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="3" width="11" customWidth="1"/><col min="4" max="6" width="10" customWidth="1"/><col min="7" max="8" width="13" customWidth="1"/><col min="9" max="9" width="34" customWidth="1"/></cols>' +
+    '<sheetData>' + rows1.join('') + '</sheetData><autoFilter ref="A4:I' + nL + '"/></worksheet>';
+  const rows2 = ['<row r="1">' + ['Settimana','Dal','Al','Ore','Rimborso €'].map((h,i) => cT(colX(i) + '1', 1, h)).join('') + '</row>'];
+  settimaneDi(gg).forEach((w, i) => {
+    const r = i + 2, tw = w.reduce((s,g) => s + oreGiorno(g), 0) / 60;
+    const a = serialeData(w[0].data), b = serialeData(w[w.length-1].data);
+    const rng = 'Orario!$A$' + n0 + ':$A$' + nL;
+    rows2.push('<row r="' + r + '">' + cN('A' + r, 10, i + 1) + cN('B' + r, 2, a) + cN('C' + r, 2, b) +
+      cF('D' + r, 4, 'SUMIFS(Orario!$G$' + n0 + ':$G$' + nL + ',' + rng + ',">="&B' + r + ',' + rng + ',"<="&C' + r + ')', +tw.toFixed(4)) +
+      cF('E' + r, 5, 'D' + r + '*Orario!$B$2', +(tw * tar).toFixed(4)) + '</row>');
+  });
+  const sheet2 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="11" customWidth="1"/><col min="2" max="3" width="12" customWidth="1"/><col min="4" max="5" width="13" customWidth="1"/></cols><sheetData>' + rows2.join('') + '</sheetData></worksheet>';
+  const acc = (COLORI[ui.colore] || COLORI.blu)[0].replace('#', 'FF').toUpperCase();
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<numFmts count="3"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="hh:mm"/><numFmt numFmtId="166" formatCode="#,##0.00\\ &quot;€&quot;"/></numFmts>' +
+    '<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts>' +
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="' + acc + '"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color auto="1"/></top><bottom/><diagonal/></border></borders>' +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11">' +
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+    '<xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+    '<xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+    '<xf numFmtId="2" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyNumberFormat="1" applyBorder="1"/>' +
+    '<xf numFmtId="166" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyNumberFormat="1" applyBorder="1"/>' +
+    '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
+    '<xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center"/></xf>' +
+    '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const blob = zipStore([
+    { n:'[Content_Types].xml', d: X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+    { n:'_rels/.rels', d: X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+    { n:'xl/workbook.xml', d: X + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Orario" sheetId="1" r:id="rId1"/><sheet name="Settimane" sheetId="2" r:id="rId2"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>' },
+    { n:'xl/_rels/workbook.xml.rels', d: X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+    { n:'xl/styles.xml', d: styles },
+    { n:'xl/worksheets/sheet1.xml', d: sheet1 },
+    { n:'xl/worksheets/sheet2.xml', d: sheet2 }
+  ]);
+  download('orario.xlsx', blob, blob.type);
+}
+
+/* ---------- VISTE ---------- */
+let vista = 'home';
+function mostra(v){
+  vista = v;
+  $('vistaHome').hidden = v !== 'home';
+  $('vistaModifica').hidden = v !== 'modifica';
+  if (v === 'home') renderCalendario();
+  window.scrollTo(0, 0);
+}
+function vaiModifica(i, sezione){
+  if (vista !== 'modifica'){ try { history.pushState({ v:'modifica' }, ''); } catch(e){} mostra('modifica'); }
+  setTimeout(() => {
+    const el = sezione ? $(sezione) : (i != null ? document.querySelector('tr[data-i="' + i + '"]') : null);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center' });
+    if (i != null){ el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1900); }
+  }, 60);
+}
+function bindUi(){
+  $('btnAiuto').onclick = () => $('dlgAiuto').showModal();
+  $('btnConfig').onclick = () => { sincronizzaConfig(); $('dlgConfig').showModal(); };
+  document.querySelectorAll('dialog.sheet').forEach(d => {
+    d.addEventListener('click', e => { if (e.target === d) d.close(); });
+    d.querySelectorAll('[data-chiudi]').forEach(b => b.onclick = () => d.close());
+  });
+  $('swColore').innerHTML = Object.keys(COLORI).map(k =>
+    '<button type="button" data-col="' + k + '" aria-label="Colore ' + k + '" style="background:' + COLORI[k][0] + '"></button>').join('');
+  $('segTema').onclick = e => { const b = e.target.closest('[data-tema]'); if (!b) return; ui.tema = b.dataset.tema; salvaUi(); applicaTema(); sincronizzaConfig(); };
+  $('swColore').onclick = e => { const b = e.target.closest('[data-col]'); if (!b) return; ui.colore = b.dataset.col; salvaUi(); applicaTema(); sincronizzaConfig(); };
+  $('segAvvio').onclick = e => { const b = e.target.closest('[data-avvio]'); if (!b) return; ui.avvio = b.dataset.avvio; salvaUi(); sincronizzaConfig(); };
+  $('cSigma').onchange = () => { ui.sigma = $('cSigma').checked; salvaUi(); ridisegna(); };
+  $('cOrari').onchange = () => { ui.orari = $('cOrari').checked; salvaUi(); ridisegna(); };
+  $('cTariffa').oninput = () => { const v = parseFloat(String($('cTariffa').value).replace(',', '.')); if (isFinite(v) && v >= 0 && v <= 1000){ ui.tariffa = v; salvaUi(); ridisegna(); } };
+  $('cDec').onchange = () => { ui.dec = $('cDec').checked; salvaUi(); ridisegna(); };
+  $('cReset').onclick = () => { Object.assign(ui, UI_PREDEFINITE); salvaUi(); applicaTema(); sincronizzaConfig(); ridisegna(); toast('Preferenze ripristinate'); };
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (ui.tema === 'auto') applicaTema(); }); } catch(e){}
+
+  $('calPrev').onclick = () => spostaMese(-1);
+  $('calNext').onclick = () => spostaMese(1);
+  $('calOggi').onclick = () => { centraMese(); renderCalendario(); };
+  const gr = $('calGriglia');
+  gr.addEventListener('click', e => { const b = e.target.closest('.cal-d[data-i]'); if (b) vaiModifica(+b.dataset.i); });
+  let x0 = null;
+  gr.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  gr.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 60) spostaMese(dx < 0 ? 1 : -1);
+  });
+  $('btnModifica').onclick = () => vaiModifica();
+  $('hGcal').onclick = () => { if (serve()) inviaIcs(state.giorni, 'orario.ics'); };
+  $('hStampa').onclick = apriStampa;
+  $('pLay').onchange = () => { stp.lay = $('pLay').value; if ((stp.lay === 'riepilogo' || stp.lay === 'asl') && stp.per === 'tutto'){ stp.per = 'prec'; $('pPer').value = 'prec'; } salvaSt(); anteprima(); };
+  $('pMese').onchange = () => { stp.mese = $('pMese').value; salvaSt(); anteprima(); };
+  $('pSert').oninput = () => { const v = parseFloat(String($('pSert').value).replace(',', '.')); if (isFinite(v) && v >= 1 && v <= 60){ stp.sertOre = v; salvaSt(); anteprima(); } };
+  $('pSertM').oninput = () => { const v = parseFloat(String($('pSertM').value).replace(',', '.')); if (isFinite(v) && v >= 1 && v <= 16){ stp.sertMax = v; salvaSt(); anteprima(); } };
+  $('pNome').oninput = () => { stp.nome = $('pNome').value; salvaSt(); anteprima(); };
+  $('pDest').oninput = () => { stp.dest = $('pDest').value; salvaSt(); anteprima(); };
+  $('pStile').onchange = () => { stp.stile = $('pStile').value; salvaSt(); anteprima(); };
+  $('pPer').onchange = () => { stp.per = $('pPer').value; salvaSt(); anteprima(); };
+  $('pRimb').onchange = () => { stp.rimb = $('pRimb').checked; salvaSt(); anteprima(); };
+  $('pNote').onchange = () => { stp.note = $('pNote').checked; salvaSt(); anteprima(); };
+  $('pExtra').onchange = () => { stp.extra = $('pExtra').checked; salvaSt(); anteprima(); };
+  $('pLogo').onchange = () => { stp.logo = $('pLogo').checked; salvaSt(); anteprima(); };
+  $('pStampa').onclick = stampaOra;
+  $('pXlsx').onclick = esportaXlsx;
+  $('hEsporta').onclick = () => vaiModifica(null, 'cardEsporta');
+  $('btnHome').onclick = () => { if (history.state && history.state.v === 'modifica') history.back(); else mostra('home'); };
+  window.addEventListener('popstate', () => mostra('home'));
+}
+
+/* ---------- AVVIO ---------- */
+function init(){
+  leggiUi(); leggiSt();
+  applicaTema();
+  const caricato = load();
+  writeSettings(state.settings);
+  $('impDet').open = !caricato;      // prima volta: impostazioni aperte
+  bind();
+  bindUi();
+  aggiornaStoria();
+  renderCopie();
+  if (state.giorni.length) render();
+  else genera();
+  centraMese();
+  mostra(ui.avvio === 'modifica' ? 'modifica' : 'home');
+}
+document.addEventListener('DOMContentLoaded', init);
+
+})();
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>
