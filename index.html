@@ -182,14 +182,16 @@ tr.rest .lk{display:none}
 .cal-d{position:relative;min-height:56px;min-width:0;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:3px 1px;
   display:flex;flex-direction:column;align-items:center;gap:0;font:inherit;color:var(--ink);cursor:pointer}
 div.cal-d{cursor:default}
-.cal-d .n{font-size:11px;font-weight:600;align-self:flex-start;margin-left:4px;color:var(--muted);line-height:1.2}
+.cal-d .n{font-size:11px;font-weight:600;align-self:flex-start;margin-left:4px;color:var(--muted);line-height:1.2;white-space:nowrap}
+.cal-d .n em{font-style:normal;font-weight:800;font-size:9.5px;margin-right:2px;opacity:.8}
+.cal-d small.io{font-size:9.5px;font-weight:600;color:var(--ink);opacity:.8;line-height:1.15;text-align:center;letter-spacing:-.2px}
 .cal-d .h{font-size:11.5px;font-weight:800;margin:auto 0;line-height:1.1;letter-spacing:-.3px}
 .cal-d small{font-size:8px;color:var(--muted);line-height:1.1;white-space:nowrap}
 .cal-d.we{background:var(--restbg)}
 .cal-d.lav{background:color-mix(in srgb,var(--accent) var(--p,15%),var(--card));border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
 .cal-d.fuori{opacity:.42}
 .cal-d.oggi{outline:2px solid var(--accent);outline-offset:1px}
-.cal-d .fest{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#f59e0b}
+.cal-d .fest{position:absolute;bottom:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#f59e0b}
 .cal-s{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:var(--accent)}
 .cal-fest{font-size:12.5px;color:var(--muted);margin-top:10px}
 .cal-fest:empty{display:none}
@@ -514,7 +516,7 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
 <dialog id="dlgAiuto" class="sheet" aria-labelledby="tAiuto">
   <div class="sheet-h"><h2 id="tAiuto">❔ Aiuto</h2><button type="button" class="x" data-chiudi aria-label="Chiudi">✕</button></div>
   <div class="sheet-b help">
-    <details open><summary>📆 Il calendario</summary><p>Vedi il mese con le ore di ogni giorno. Nella colonna Σ c'è il totale della settimana. Frecce ‹ › o scorri col dito per cambiare mese. Tocca un giorno per modificarlo.</p></details>
+    <details open><summary>📆 Il calendario</summary><p>Vedi il mese con le ore di ogni giorno, la lettera del giorno (L M M G V S D) e l'ora di entrata e di uscita (si spengono in ⚙️). Nella colonna Σ c'è il totale della settimana. Frecce ‹ › o scorri col dito per cambiare mese. Tocca un giorno per modificarlo.</p></details>
     <details><summary>🖨️ Stampa ed Excel</summary><p>Il modello «Riepilogo mensile per SerD» è un foglio con le ore del mese scorso divise per settimana, il totale, l'importo e le firme; controlla che ogni settimana sia esattamente a 25 h (il massimo contributo) e senza toccare il tuo orario: il foglio SerD ricalcola da sé le giornate, mai festivi né domeniche, massimo 8 h al giorno; nei primi 7 giorni del mese in home compare il promemoria. Scegli modello (tabella, calendario, cartellino con firme, compatto), stile (colori, bianco e nero, elegante) e periodo: l'anteprima si aggiorna subito. «Stampa / Salva PDF» apre la stampa del telefono. «Excel» scarica un .xlsx con ore e rimborso già calcolati con formule: cambiando la tariffa nel foglio, i totali si aggiornano.</p></details>
     <details><summary>✏️ Modificare un giorno</summary><p>− e + cambiano le ore (a passi di 15, 30 o 60 minuti, come in Impostazioni). Tocca le ore per scriverle (6,5 oppure 6:30). Stato, inizio, fine, pausa e <strong>Pausa alle</strong> si cambiano direttamente. 0 ore = riposo.</p></details>
     <details><summary>🔒 Giorni bloccati</summary><p>Un giorno che modifichi a mano si blocca da solo (🔒). Ricalcola e Bilancia non lo toccano: distribuiscono sugli altri giorni solo le ore che restano. Tocca il lucchetto per sbloccarlo.</p></details>
@@ -1510,7 +1512,7 @@ function bind(){
 /* ---------- AVVIO ---------- */
 /* ---------- PREFERENZE DI INTERFACCIA ---------- */
 const LS_UI = 'pianificatore_orario_ui';
-const UI_PREDEFINITE = { tema:'auto', colore:'blu', orari:false, sigma:true, dec:false, tariffa:5, avvio:'calendario' };
+const UI_PREDEFINITE = { tema:'auto', colore:'blu', orari:true, orari36:true, sigma:true, dec:false, tariffa:5, avvio:'calendario' };
 const ui = Object.assign({}, UI_PREDEFINITE);
 const COLORI = { blu:['#2563eb','#60a5fa'], verde:['#15803d','#4ade80'], arancio:['#c2570c','#fb923c'], viola:['#7c3aed','#a78bfa'], petrolio:['#0f766e','#2dd4bf'] };
 function leggiUi(){
@@ -1522,6 +1524,7 @@ function leggiUi(){
       if (['calendario','modifica'].includes(o.avvio)) ui.avvio = o.avvio;
       if (typeof o.tariffa === 'number' && o.tariffa >= 0 && o.tariffa <= 1000) ui.tariffa = o.tariffa;
       ['orari','sigma','dec'].forEach(k => { if (typeof o[k] === 'boolean') ui[k] = o[k]; });
+      if (!o.orari36){ ui.orari = true; ui.orari36 = true; }
     }
   } catch(e){}
 }
@@ -1574,6 +1577,8 @@ function arretratoFinale(){
   return arr;
 }
 const oraCorta = t => t.replace(/^0/, '').replace(/:00$/, '');
+const oraIO = t => String(t || '').replace(/^0(?=\d)/, '');
+const GI = ['D','L','M','M','G','V','S'];
 function renderCalendario(){
   if (!meseVisto) centraMese();
   const y = meseVisto.y, m = meseVisto.m;
@@ -1581,7 +1586,7 @@ function renderCalendario(){
   const maxMin = Math.max(1, state.settings.maxGiorno*60);
   $('calTitolo').textContent = NOMI_MESE[m] + ' ' + y;
   $('printHome').textContent = 'Orario di lavoro — ' + NOMI_MESE[m] + ' ' + y;
-  let h = ['LUN','MAR','MER','GIO','VEN','SAB','DOM'].map(x => '<div class="cal-h">' + x + '</div>').join('');
+  let h = ['L','M','M','G','V','S','D'].map(x => '<div class="cal-h">' + x + '</div>').join('');
   if (ui.sigma) h += '<div class="cal-h">Σ</div>';
   const start = mondayOf(new Date(y, m, 1));
   let oreMese = 0, giorniMese = 0;
@@ -1601,11 +1606,11 @@ function renderCalendario(){
       if (c >= 5) cl.push('we');
       if (iso === oggi) cl.push('oggi');
       if (ore > 0) cl.push('lav');
-      let inner = '<span class="n">' + d.getDate() + '</span>';
+      let inner = '<span class="n"><em>' + GI[d.getDay()] + '</em>' + d.getDate() + '</span>';
       if (g && g.festivo) inner += '<i class="fest"></i>';
       if (ore > 0){
         inner += '<b class="h">' + fmtDur(ore) + '</b>';
-        if (ui.orari) inner += '<small>' + oraCorta(g.inizio) + '–' + oraCorta(g.fine) + '</small>';
+        if (ui.orari) inner += '<small class="io">' + oraIO(g.inizio) + '<br>' + oraIO(g.fine) + '</small>';
       }
       if (g){
         const et = GL[d.getDay()] + ' ' + d.getDate() + ' ' + NOMI_MESE[d.getMonth()] + (ore > 0 ? ', ' + fmtDur(ore) : ', riposo');
@@ -1856,7 +1861,7 @@ function docStampa(){
           if (inM) dentro = true;
           const g = inM ? idx.get(iso) : null, ore = g ? oreGiorno(g) : 0;
           ts += ore;
-          tr += '<td' + (inM ? '' : ' class="out"') + '><div class="dn">' + d.getDate() + '</div>' + (ore > 0 ? '<div class="h">' + fmtDur(ore) + '</div><div class="o">' + g.inizio + '–' + g.fine + '</div>' : '') + (g && g.festivo ? '<div class="f">' + esc(g.festivo) + '</div>' : '') + (stp.note && g && g.nota ? '<div class="o">' + esc(g.nota) + '</div>' : '') + '</td>';
+          tr += '<td' + (inM ? '' : ' class="out"') + '><div class="dn">' + GI[d.getDay()] + ' ' + d.getDate() + '</div>' + (ore > 0 ? '<div class="h">' + fmtDur(ore) + '</div><div class="o">' + g.inizio + '–' + g.fine + '</div>' : '') + (g && g.festivo ? '<div class="f">' + esc(g.festivo) + '</div>' : '') + (stp.note && g && g.nota ? '<div class="o">' + esc(g.nota) + '</div>' : '') + '</td>';
         }
         if (!dentro) break;
         oreM += ts;
