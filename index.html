@@ -227,6 +227,10 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
 .sheet-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
 .sheet-h h2{margin:0;font-size:18px;text-transform:none;letter-spacing:0;color:var(--ink)}
 .sheet-b{padding:6px 16px 26px;overflow:auto}
+.sheet-f{display:flex;gap:10px;padding:10px 16px;border-top:1px solid var(--line);background:var(--card)}
+.sheet-f button{min-height:54px;font-size:16px;font-weight:700;border-radius:12px}
+.sheet-f .salva{flex:2;background:#16a34a;border-color:#16a34a;color:#fff;font-size:18px}
+.sheet-f #pXlsx{flex:1}
 .sheet h3{margin:18px 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
 .x{min-width:44px;padding:0;font-size:18px}
 .seg{display:flex;gap:6px}
@@ -499,12 +503,12 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
     <label class="chk"><input type="checkbox" id="pNote"><span>Mostra le note</span></label>
     <label class="chk" id="pExtraL" hidden><input type="checkbox" id="pExtra"><span>Foglio ASL: aggiungi giorno della settimana, pausa, ore e totale (non presenti nel modulo originale)</span></label>
     <label class="chk"><input type="checkbox" id="pLogo"><span>Mostra il logo</span></label>
-    <div class="exp" style="margin-top:10px">
-      <button id="pStampa" type="button" class="primary">🖨️ Stampa / Salva PDF</button>
-      <button id="pXlsx" type="button">📊 Excel (.xlsx)</button>
-    </div>
     <div id="pAvv" class="avv" hidden><span id="pAvvT"></span></div>
     <div id="pWrap"><div id="pBox"><iframe id="pFrame" title="Anteprima di stampa"></iframe></div></div>
+  </div>
+  <div class="sheet-f">
+    <button id="pStampa" type="button" class="salva">💾 SALVA PDF / Stampa</button>
+    <button id="pXlsx" type="button">📊 Excel</button>
   </div>
 </dialog>
 <dialog id="dlgAiuto" class="sheet" aria-labelledby="tAiuto">
@@ -1732,14 +1736,19 @@ function docAsl(){
     const g = d <= nGg ? map.get(mr.y + '-' + pad(mr.m + 1) + '-' + pad(d)) : null, ore = g ? oreGiorno(g) : 0;
     tot += ore;
     const dow = d <= nGg ? new Date(mr.y, mr.m, d).getDay() : -1;
-    rows += '<tr><td class="g">' + d + (ex && dow >= 0 ? ' <i>' + GS[dow] + '</i>' : '') + '</td><td>' + (ore ? g.inizio : '') + '</td><td>' + (ore ? g.fine : '') + '</td>' +
+    let m1 = '', m2 = '', p1 = '', p2 = '';
+    if (ore){
+      if (g.pausa > 0){ const ps = pausaStartMin(g); m1 = g.inizio; m2 = toTime(ps); p1 = toTime(ps + g.pausa); p2 = g.fine; }
+      else { m1 = g.inizio; m2 = g.fine; }
+    }
+    rows += '<tr><td class="g">' + d + (ex && dow >= 0 ? ' <i>' + GS[dow] + '</i>' : '') + '</td><td>' + m1 + '</td><td>' + m2 + '</td><td>' + p1 + '</td><td>' + p2 + '</td>' +
       (ex ? '<td class="s">' + (ore ? g.pausa + '′' : '') + '</td><td class="s">' + (ore ? fmtDur(ore) : '') + '</td>' : '') + '<td></td></tr>';
   }
   const css = '@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{margin:0;font:12px/1.3 Arial,Helvetica,sans-serif;color:#000}@media screen{body{padding:8mm}}' +
     '.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #000;padding-bottom:5px}.top .lg{display:flex;align-items:center;gap:12px}.top .lg img{height:15mm}.top h1{margin:0;font-size:26px;letter-spacing:.5px}.top .az{font-size:11px;font-style:italic;color:#333}' +
     '.top .ind{text-align:right;font-size:9.5px;font-style:italic;line-height:1.5}.inv{margin:7px 0 6px;font-size:12.5px}' +
     '.id{display:flex;gap:14px;font-size:12px;margin-bottom:4px}.id span{flex:1;border-bottom:1px solid #000;padding:0 4px 1px;min-height:17px}.id .l{flex:none;border:0;padding:0}.id u{text-decoration:underline}' +
-    'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #000;height:5.5mm;padding:0 5px;text-align:center;font-size:12px}th{font-weight:400;font-size:11.5px;height:7mm}' +
+    'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #000;height:5.5mm;padding:0 5px;text-align:center;font-size:12px}th{font-weight:400;font-size:11px;height:5.5mm;padding:0 2px}' +
     'td.g{text-align:center;font-size:11px;width:10%}td.g i{font-size:8.5px;color:#444;font-style:normal}td.s{font-size:10.5px;width:9%}' +
     '.tt{margin:5px 0 0;text-align:right;font-size:11px}.ft{margin-top:6px;text-align:right;font-size:12.5px;height:13mm}.ft div{display:inline-block;min-width:80mm;text-align:center}' +
     '.bt{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px}.bt .rg img{height:11mm;display:block}.bt .rg div{border-top:1px solid #000;margin-top:2px;padding-top:1px;font-size:9px;width:62mm}.bt .sn{display:flex;flex-direction:column;align-items:flex-end;gap:1.5mm;width:80mm}.bt .sn img.vs{align-self:center}.bt .sn img{height:13mm;display:block}.bt .sn img.vs{height:16mm}.lollo{text-align:center;font-size:8px;color:#888;margin-top:3px}';
@@ -1747,8 +1756,8 @@ function docAsl(){
     '<div class="top"><div class="lg"><img src="icone/logo-asl.png" alt="A.S.L. TO4 - Azienda Sanitaria Locale di Ciriè, Chivasso e Ivrea"></div><div class="ind">Sede legale: Via Po, 11 - 10034 CHIVASSO (TO) &nbsp; Tel. +39 011.9176666<br>Sede amministrativa: Via Aldisio, 2 - 10015 IVREA (TO) &nbsp; Tel. +39 0125.4141<br>www.aslto4.piemonte.it<br>P.I./Cod. Fisc. 09736160012</div></div>' +
     '<p class="inv">Da inviare a dsprocatti@aslto4.piemonte.it entro il 5° giorno del mese successivo.</p>' +
     '<div class="id"><span class="l"><u>TIS .Sig.</u></span><span style="flex:3">' + esc(stp.nome) + '</span><span class="l">ANNO</span><span>' + mr.y + '</span><span class="l">MESE</span><span style="flex:2">' + NOMI_MESE[mr.m] + '</span></div>' +
-    '<table><colgroup><col style="width:10%"><col style="width:' + (ex ? 16 : 22) + '%"><col style="width:' + (ex ? 16 : 22) + '%">' + (ex ? '<col style="width:9%"><col style="width:9%">' : '') + '<col></colgroup>' +
-    '<thead><tr><th></th><th>ORA ENTRATA</th><th>ORA USCITA</th>' + (ex ? '<th>PAUSA</th><th>ORE</th>' : '') + '<th>FIRMA</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<table><colgroup><col style="width:10%"><col style="width:' + (ex ? 11 : 15) + '%"><col style="width:' + (ex ? 11 : 15) + '%"><col style="width:' + (ex ? 11 : 15) + '%"><col style="width:' + (ex ? 11 : 15) + '%">' + (ex ? '<col style="width:9%"><col style="width:9%">' : '') + '<col></colgroup>' +
+    '<thead><tr><th rowspan="2"></th><th colspan="2">MATTINO</th><th colspan="2">POMERIGGIO</th>' + (ex ? '<th rowspan="2">PAUSA</th><th rowspan="2">ORE</th>' : '') + '<th rowspan="2">FIRMA</th></tr><tr><th>entrata</th><th>uscita</th><th>entrata</th><th>uscita</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     (ex ? '<p class="tt">Totale ore del mese: <b>' + fmtDur(tot) + '</b></p>' : '') +
     '<div class="ft"><div>Firma Rappresentante Azienda/Tutor aziendale</div></div>' +
     '<div class="bt"><div class="rg"><img src="icone/logo-regione.png" alt="Regione Piemonte"><div>www.regione.piemonte.it/sanita</div></div><div class="sn"><img class="vs" src="icone/logo-valsangone.png" alt="Ass. ValSangone Turismo"><img src="icone/logo-sanita.png" alt="una sanità in salute fa bene a tutti"></div></div><div class="lollo">by Lollo ®2026</div></body></html>';
