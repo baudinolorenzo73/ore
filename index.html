@@ -132,6 +132,10 @@ tr.sotto .ore{color:var(--midfg)}
   border-radius:4px;background:#f59e0b;color:#fff;margin-left:5px;letter-spacing:.4px;vertical-align:middle;
 }
 .pausa-win{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.pz{display:flex;gap:4px;align-items:center}.pz input{flex:1;min-width:0}
+.ppb{min-height:36px;padding:2px 8px;font-size:13px;white-space:nowrap;border-radius:10px;background:color-mix(in srgb,var(--accent) 15%,var(--card));color:var(--ink);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line))}
+.ppb.no{background:var(--card);color:var(--muted);border-style:dashed}
+.ppb:disabled{opacity:.4}
 .stat{background:var(--field);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
 .stat b{font-size:20px;display:block}
 .stat small{color:var(--muted);font-size:12px}
@@ -202,8 +206,13 @@ button.big{width:100%;min-height:58px;font-size:17px;margin:10px 0}
 .tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;min-height:66px;padding:6px 4px}
 .tiles button span{font-size:22px}
 .back{margin:0 0 4px;min-height:44px;padding:4px 16px;font-size:14px}
-@keyframes lampo{0%,60%{outline-color:var(--accent)}100%{outline-color:transparent}}
-tr.flash{outline:3px solid var(--accent);outline-offset:-2px;animation:lampo 1.8s forwards}
+@keyframes pulsa{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 0%,transparent)}}
+tr.scelto{outline:3px solid var(--accent);outline-offset:-3px}
+tr.scelto td{background:color-mix(in srgb,var(--accent) 13%,var(--card))}
+tr.scelto .c-day::after{content:'📍 Giorno scelto';display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap}
+tr.flash{animation:pulsa .8s ease-out 3}
+@media print{tr.scelto{outline:0}tr.scelto td{background:none}tr.scelto .c-day::after{content:none}}
+@media screen and (max-width:1100px){tr.scelto{background:color-mix(in srgb,var(--accent) 14%,var(--card));border:2px solid var(--accent);outline:0}tr.scelto td{background:none}}
 @media screen and (min-width:701px) and (max-width:1100px){
   tbody{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
   tr{margin-bottom:0!important}
@@ -518,7 +527,7 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
   <div class="sheet-b help">
     <details open><summary>📆 Il calendario</summary><p>Vedi il mese con le ore di ogni giorno, la lettera del giorno (L M M G V S D) e l'ora di entrata e di uscita (si spengono in ⚙️). Nella colonna Σ c'è il totale della settimana. Frecce ‹ › o scorri col dito per cambiare mese. Tocca un giorno per modificarlo.</p></details>
     <details><summary>🖨️ Stampa ed Excel</summary><p>Il modello «Riepilogo mensile per SerD» è un foglio con le ore del mese scorso divise per settimana, il totale, l'importo e le firme; controlla che ogni settimana sia esattamente a 25 h (il massimo contributo) e senza toccare il tuo orario: il foglio SerD ricalcola da sé le giornate, mai festivi né domeniche, massimo 8 h al giorno; nei primi 7 giorni del mese in home compare il promemoria. Scegli modello (tabella, calendario, cartellino con firme, compatto), stile (colori, bianco e nero, elegante) e periodo: l'anteprima si aggiorna subito. «Stampa / Salva PDF» apre la stampa del telefono. «Excel» scarica un .xlsx con ore e rimborso già calcolati con formule: cambiando la tariffa nel foglio, i totali si aggiornano.</p></details>
-    <details><summary>✏️ Modificare un giorno</summary><p>− e + cambiano le ore (a passi di 15, 30 o 60 minuti, come in Impostazioni). Tocca le ore per scriverle (6,5 oppure 6:30). Stato, inizio, fine, pausa e <strong>Pausa alle</strong> si cambiano direttamente. 0 ore = riposo.</p></details>
+    <details><summary>✏️ Modificare un giorno</summary><p>− e + cambiano le ore (a passi di 15, 30 o 60 minuti, come in Impostazioni). Tocca le ore per scriverle (6,5 oppure 6:30). Stato, inizio, fine, pausa e <strong>Pausa alle</strong> si cambiano direttamente. <strong>🍽 Sì / No</strong> mette o toglie la pausa pranzo di quel giorno: le ore restano uguali e cambia solo l'uscita. 0 ore = riposo.</p></details>
     <details><summary>🔒 Giorni bloccati</summary><p>Un giorno che modifichi a mano si blocca da solo (🔒). Ricalcola e Bilancia non lo toccano: distribuiscono sugli altri giorni solo le ore che restano. Tocca il lucchetto per sbloccarlo.</p></details>
     <details><summary>🔄 Ricalcola, ⚖️ Bilancia, ⚠️ Genera</summary><p><strong>Ricalcola</strong> applica le impostazioni (pausa, inizio…) a tutto l'orario senza toccare le tue modifiche. <strong>Bilancia</strong> ridistribuisce le ore di una sola settimana. <strong>Genera</strong> crea un orario nuovo da zero: prima salva una copia e chiede conferma.</p></details>
     <details><summary>⏳ Obiettivo e recupero ore</summary><p>Ogni settimana ha il suo obiettivo (modificabile). Le ore che non riesci a fare si portano avanti sulle settimane dopo. In Impostazioni ▸ Opzioni avanzate puoi mettere un credito iniziale e un massimo di ore extra a settimana.</p></details>
@@ -706,7 +715,9 @@ function pulisciGiorni(arr){
       pausa: clamp(Math.round(+g.pausa) || 0, 0, 240),
       nota: typeof g.nota === 'string' ? g.nota.slice(0,200) : '',
       fix: !!g.fix,
-      pausaOra: RE_ORA.test(g.pausaOra) ? g.pausaOra : ''
+      pausaOra: RE_ORA.test(g.pausaOra) ? g.pausaOra : '',
+      noPausa: !!g.noPausa,
+      pausaPrima: clamp(Math.round(+g.pausaPrima) || 0, 0, 240)
     });
   }
   return out;
@@ -907,7 +918,7 @@ function distribuisciSettimana(week, target, s, daImpostazioni){
   const steps = distribuisci(Math.max(0, target - fissi), liberi.length, s.granularita, s.maxGiorno*60);
   liberi.forEach((g,i) => {
     if (steps[i] <= 0){ g.tipo = 'riposo'; return; }   // nulla da assegnare: il giorno resta libero
-    if (daImpostazioni){ g.pausa = s.pausaMin; setOrario(g, steps[i], s); }
+    if (daImpostazioni){ g.pausa = g.noPausa ? 0 : s.pausaMin; setOrario(g, steps[i], s); }
     else setOre(g, steps[i]);
   });
 }
@@ -1039,6 +1050,7 @@ function rowEl(g, idx){
   if (g.dow === 0 || g.dow === 6) tr.classList.add('weekend');
   if (g.festivo) tr.classList.add('fest');
   tr.dataset.i = idx;
+  if (idx === giornoScelto) tr.classList.add('scelto');
 
   const badge = g.festivo ? '<span class="badge">' + esc(g.festivo) + '</span>' : '';
   tr.innerHTML =
@@ -1053,7 +1065,7 @@ function rowEl(g, idx){
       '<option value="riposo"' + (g.tipo==='riposo'?' selected':'') + '>Riposo</option>' +
     '</select></td>' +
     '<td class="c-ini" data-label="Inizio"><input type="time" data-f="inizio" aria-label="Inizio" value="' + esc(g.inizio) + '"></td>' +
-    '<td class="c-pausa" data-label="Pausa (min)"><input type="number" inputmode="numeric" data-f="pausa" aria-label="Pausa in minuti" value="' + esc(g.pausa) + '" min="0" max="240" step="15">' +
+    '<td class="c-pausa" data-label="Pausa pranzo (min)"><div class="pz"><button type="button" class="ppb" data-act="pp"></button><input type="number" inputmode="numeric" data-f="pausa" aria-label="Pausa in minuti" value="' + esc(g.pausa) + '" min="0" max="240" step="15"></div>' +
       '<span class="pausa-win"></span></td>' +
     '<td class="c-pora" data-label="Pausa alle"><input type="time" data-f="pausaOra" aria-label="Ora di inizio pausa"></td>' +
     '<td class="c-fine" data-label="Fine"><input type="time" data-f="fine" aria-label="Fine" value="' + esc(g.fine) + '"></td>' +
@@ -1083,7 +1095,11 @@ function aggiornaRiga(tr, g){
   v.textContent = ore ? fmtDur(ore) : '—';
   v.title = tr.classList.contains('sotto') ? 'Sotto il minimo giornaliero'
           : tr.classList.contains('sopra') ? 'Sopra il massimo giornaliero' : 'Tocca per scrivere le ore';
-  tr.querySelector('.pausa-win').textContent = pausaWindow(g);
+  tr.querySelector('.pausa-win').textContent = lav && !g.pausa ? 'senza pausa' : pausaWindow(g);
+  const pb = tr.querySelector('.ppb'), conP = g.pausa > 0;
+  pb.textContent = conP ? '🍽 Sì' : '🍽 No'; pb.classList.toggle('no', !conP); pb.disabled = !lav;
+  pb.title = conP ? 'Con pausa pranzo: tocca per toglierla (le ore restano uguali, esci prima)' : 'Senza pausa pranzo: tocca per rimetterla (le ore restano uguali, esci dopo)';
+  pb.setAttribute('aria-pressed', conP ? 'true' : 'false');
   const lk = tr.querySelector('.lk');
   lk.textContent = g.fix ? '🔒' : '🔓';
   lk.classList.toggle('on', !!g.fix);
@@ -1443,7 +1459,7 @@ function bind(){
     if (f === 'tipo')   g.tipo = e.target.value === 'lavoro' ? 'lavoro' : 'riposo';
     if (f === 'inizio') g.inizio = RE_ORA.test(e.target.value) ? e.target.value : '09:00';
     if (f === 'fine')   g.fine = RE_ORA.test(e.target.value) ? e.target.value : '17:00';
-    if (f === 'pausa')  g.pausa = clamp(Math.round(+e.target.value) || 0, 0, 240);
+    if (f === 'pausa'){ g.pausa = clamp(Math.round(+e.target.value) || 0, 0, 240); g.noPausa = g.pausa === 0; if (g.pausa) g.pausaPrima = g.pausa; }
     if (f === 'nota')   g.nota = e.target.value.slice(0,200);
     if (f === 'pausaOra') g.pausaOra = RE_ORA.test(e.target.value) ? e.target.value : '';
     if (f === 'inizio' || f === 'fine' || f === 'pausa') g.fix = true;
@@ -1480,13 +1496,21 @@ function bind(){
       if (g.tipo !== 'lavoro') return;
       snap();
       g.fix = true;
-      week.forEach(h => { if (h !== g && h.tipo === 'lavoro'){ h.inizio = g.inizio; h.pausa = g.pausa; h.fine = g.fine; h.pausaOra = g.pausaOra || ''; h.fix = true; } });
+      week.forEach(h => { if (h !== g && h.tipo === 'lavoro'){ h.inizio = g.inizio; h.pausa = g.pausa; h.noPausa = !!g.noPausa; h.fine = g.fine; h.pausaOra = g.pausaOra || ''; h.fix = true; } });
       sincronizzaSettimana(wi);
     } else if (act === 'gcal'){
       const url = linkGoogle(g);
       if (!url){ alert('Questo giorno è di riposo: non c\'è nulla da aggiungere.'); return; }
       window.open(url, '_blank', 'noopener');
       return;
+    } else if (act === 'pp'){
+      if (g.tipo !== 'lavoro') return;
+      snap();
+      const o = oreGiorno(g);
+      if (g.pausa > 0){ g.pausaPrima = g.pausa; g.pausa = 0; g.noPausa = true; }
+      else { g.noPausa = false; g.pausa = g.pausaPrima || state.settings.pausaMin || 60; }
+      setOre(g, o);                       // stesse ore: cambia solo l'uscita
+      sincronizzaRiga(tr, g);
     } else if (act === 'lock'){
       snap(); g.fix = !g.fix; sincronizzaRiga(tr, g);
     } else if (act === 'bilancia'){
@@ -1497,7 +1521,7 @@ function bind(){
       week.forEach((h,i) => {
         if (h.festivo && !h.festLav) return;
         h.tipo = prec[i].tipo; h.inizio = prec[i].inizio; h.fine = prec[i].fine; h.pausa = prec[i].pausa;
-        h.pausaOra = prec[i].pausaOra || '';
+        h.pausaOra = prec[i].pausaOra || ''; h.noPausa = !!prec[i].noPausa;
         h.fix = h.tipo === 'lavoro';
       });
       sincronizzaSettimana(wi);
@@ -1606,7 +1630,7 @@ function renderCalendario(){
       if (c >= 5) cl.push('we');
       if (iso === oggi) cl.push('oggi');
       if (ore > 0) cl.push('lav');
-      let inner = '<span class="n"><em>' + GI[d.getDay()] + '</em>' + d.getDate() + '</span>';
+      let inner = '<span class="n">' + d.getDate() + '</span>';
       if (g && g.festivo) inner += '<i class="fest"></i>';
       if (ore > 0){
         inner += '<b class="h">' + fmtDur(ore) + '</b>';
@@ -1697,7 +1721,7 @@ function giorniStampa(){
 function pianoSettimanaSert(week){
   const st = state.settings, lim = Math.round(stp.sertOre * 60), maxMin = Math.round(stp.sertMax * 60);
   const step = (lim % 60 === 0 && maxMin % 60 === 0) ? 60 : (st.granularita || 30);   // ore piene (:00) quando i conti tornano
-  const copia = week.map(g => ({ data:g.data, dow:g.dow, pos:g.pos, festivo:g.festivo, nota:g.nota || '', tipo:'riposo', inizio:st.oraInizio, fine:st.oraInizio, pausa:st.pausaMin }));
+  const copia = week.map(g => ({ data:g.data, dow:g.dow, pos:g.pos, festivo:g.festivo, nota:g.nota || '', tipo:'riposo', inizio:st.oraInizio, fine:st.oraInizio, pausa: g.noPausa ? 0 : st.pausaMin }));
   const festVero = d => d.festivo && !/chiusura|vigilia/i.test(d.festivo);   // il 24 dicembre non è festivo in Italia
   const elig = copia.filter(d => d.dow !== 0 && !festVero(d));
   const orig = new Map(week.map(g => [g.data, g]));
@@ -2009,16 +2033,19 @@ function mostra(v){
   vista = v;
   $('vistaHome').hidden = v !== 'home';
   $('vistaModifica').hidden = v !== 'modifica';
-  if (v === 'home') renderCalendario();
+  if (v === 'home'){ giornoScelto = null; document.querySelectorAll('tr.scelto').forEach(r => r.classList.remove('scelto')); renderCalendario(); }
   window.scrollTo(0, 0);
 }
+let giornoScelto = null;
 function vaiModifica(i, sezione){
+  giornoScelto = i != null ? i : null;
+  document.querySelectorAll('tr.scelto').forEach(r => r.classList.remove('scelto'));
   if (vista !== 'modifica'){ try { history.pushState({ v:'modifica' }, ''); } catch(e){} mostra('modifica'); }
   setTimeout(() => {
     const el = sezione ? $(sezione) : (i != null ? document.querySelector('tr[data-i="' + i + '"]') : null);
     if (!el) return;
     el.scrollIntoView({ block: 'center' });
-    if (i != null){ el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1900); }
+    if (i != null){ el.classList.add('scelto', 'flash'); setTimeout(() => el.classList.remove('flash'), 2400); }
   }, 60);
 }
 function bindUi(){
