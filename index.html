@@ -195,6 +195,7 @@ div.cal-d{cursor:default}
 .cal-d.lav{background:color-mix(in srgb,var(--accent) var(--p,15%),var(--card));border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
 .cal-d.fuori{opacity:.42}
 .cal-d.oggi{outline:2px solid var(--accent);outline-offset:1px}
+.cal-d .nt{position:absolute;top:3px;right:3px;font-size:9px;font-style:normal;line-height:1}
 .cal-d .fest{position:absolute;bottom:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#f59e0b}
 .cal-s{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:var(--accent)}
 .cal-fest{font-size:12.5px;color:var(--muted);margin-top:10px}
@@ -265,10 +266,10 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
   thead{display:none}
   tr{
     display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:12px;margin-bottom:10px;
-    grid-template-areas:"day ore" "tipo pausa" "ini fine" "pora nota" "az az";
+    grid-template-areas:"day ore" "tipo pausa" "ini fine" "pora pora" "nota nota" "az az";
     border:1px solid var(--line);border-radius:14px;background:var(--card);
   }
-  tr.rest{grid-template-areas:"day day" "tipo nota";background:var(--restbg)}
+  tr.rest{grid-template-areas:"day day" "tipo tipo" "nota nota";background:var(--restbg)}
   tr.rest .c-ini,tr.rest .c-pausa,tr.rest .c-fine,tr.rest .c-ore,tr.rest .c-az,tr.rest .c-pora{display:none}
   tr.weekend{box-shadow:inset 4px 0 0 #a5b4fc}
   tr.fest{box-shadow:inset 4px 0 0 #f59e0b}
@@ -340,7 +341,6 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
     <div class="home-btns no-print">
       <button id="btnModifica" class="primary big" type="button">✏️ Modifica orario</button>
       <div class="tiles">
-        <button id="hGcal" type="button"><span>📅</span>Google Calendar</button>
         <button id="hStampa" type="button"><span>🖨️</span>Stampa / Excel</button>
         <button id="hEsporta" type="button"><span>💾</span>Esporta e copie</button>
       </div>
@@ -466,15 +466,13 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
   <section class="card no-print" id="cardEsporta">
     <h2>Esporta e importa</h2>
     <div class="exp">
-      <button id="btnGcal" type="button" class="primary" style="grid-column:1/-1">📅 Metti su Google Calendar</button>
       <button id="btnIcs" type="button">⬇️ Scarica .ics</button>
       <button id="btnStampa" type="button">🖨️ Stampa…</button>
-      <button id="btnJson" type="button">💾 JSON</button>
+      <button id="btnJson" type="button" class="primary" style="grid-column:1/-1">💾 SALVA JSON (backup su file)</button>
       <button id="btnCsv" type="button">📄 CSV</button>
       <button id="btnXlsx" type="button">📊 Excel</button>
-      <button id="btnImport" type="button" style="grid-column:1/-1">📂 Importa JSON</button>
+      <button id="btnImport" type="button" style="grid-column:1/-1">📂 Importa JSON (ripristina da file)</button>
     </div>
-    <p class="nota">Android: dal menu Condividi scegli <strong>Calendar</strong>. PC: scarica l'.ics e importalo da calendar.google.com ▸ Impostazioni ▸ Importa. Il pulsante 📅 su ogni giorno apre direttamente Google Calendar con quell'evento.</p>
     <details class="avanz" id="copieDet"><summary>🕘 Copie di sicurezza</summary>
       <div class="exp" style="margin-top:10px"><button id="btnSalvaCopia" type="button">💾 Salva copia ora</button></div>
       <div id="copieLista"></div>
@@ -531,8 +529,7 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
     <details><summary>🔒 Giorni bloccati</summary><p>Un giorno che modifichi a mano si blocca da solo (🔒). Ricalcola e Bilancia non lo toccano: distribuiscono sugli altri giorni solo le ore che restano. Tocca il lucchetto per sbloccarlo.</p></details>
     <details><summary>🔄 Ricalcola, ⚖️ Bilancia, ⚠️ Genera</summary><p><strong>Ricalcola</strong> applica le impostazioni (pausa, inizio…) a tutto l'orario senza toccare le tue modifiche. <strong>Bilancia</strong> ridistribuisce le ore di una sola settimana. <strong>Genera</strong> crea un orario nuovo da zero: prima salva una copia e chiede conferma.</p></details>
     <details><summary>⏳ Obiettivo e recupero ore</summary><p>Ogni settimana ha il suo obiettivo (modificabile). Le ore che non riesci a fare si portano avanti sulle settimane dopo. In Impostazioni ▸ Opzioni avanzate puoi mettere un credito iniziale e un massimo di ore extra a settimana.</p></details>
-    <details><summary>📅 Google Calendar</summary><p>Su Android «Google Calendar» apre il menu Condividi: scegli Calendar. Su PC scarica l'.ics e importalo da calendar.google.com. Nell'elenco dei giorni, 📅 aggiunge un solo giorno.</p></details>
-    <details><summary>↶ Annulla e 💾 copie</summary><p>↶ ↷ annullano e ripetono le ultime 40 azioni. Le copie di sicurezza (ultime 5) si trovano in «Esporta e copie».</p></details>
+    <details><summary>↶ Annulla e 💾 copie</summary><p>↶ ↷ annullano e ripetono le ultime 40 azioni. Le copie di sicurezza (ultime 5) si trovano in «Esporta e copie», dove puoi anche eliminarle. Ogni giorno ha una <strong>nota</strong> libera: si vede aprendo il giorno, nel calendario compare 📝 e va in stampa nella colonna Note.</p></details>
     <details><summary>📲 Installare e aggiornare</summary><p>Da Chrome: ⋮ ▸ Installa app. Quando esce una versione nuova compare <strong>⬆ Aggiorna</strong>: toccalo.</p></details>
   </div>
 </dialog>
@@ -662,8 +659,9 @@ function renderCopie(){
     const d = new Date(c.t);
     return '<div class="copia"><span>' + pad(d.getDate()) + '/' + pad(d.getMonth()+1) + ' ' + pad(d.getHours()) + ':' +
       pad(d.getMinutes()) + ' · ' + Math.round((c.giorni||[]).length/7) + ' sett.</span>' +
-      '<button type="button" data-copia="' + i + '">↩ Ripristina</button></div>';
-  }).join('');
+      '<button type="button" data-copia="' + i + '">↩ Ripristina</button>' +
+      '<button type="button" data-elimina="' + i + '" aria-label="Elimina questa copia">🗑️</button></div>';
+  }).join('') + '<div class="exp" style="margin-top:8px"><button type="button" id="btnEliminaCopie">🗑️ Elimina tutte le copie</button></div>';
 }
 function ripristinaCopia(i){
   const c = leggiCopie()[i];
@@ -1034,7 +1032,7 @@ function weekEl(week, wi){
   wrap.className = 'tw';
   const tbl = document.createElement('table');
   tbl.innerHTML = '<thead><tr>' +
-    '<th>Giorno</th><th>Ore</th><th>Stato</th><th>Inizio</th><th>Pausa (min)</th><th>Pausa alle</th><th>Fine</th><th>Note</th><th class="t-az no-print"></th>' +
+    '<th>Giorno</th><th>Ore</th><th>Stato</th><th>Inizio</th><th>Pausa (min)</th><th>Pausa alle</th><th>Fine</th><th>Nota del giorno</th><th class="t-az no-print"></th>' +
     '</tr></thead>';
   const tb = document.createElement('tbody');
   week.forEach((g,i) => tb.appendChild(rowEl(g, wi*7+i)));
@@ -1069,10 +1067,9 @@ function rowEl(g, idx){
       '<span class="pausa-win"></span></td>' +
     '<td class="c-pora" data-label="Pausa alle"><input type="time" data-f="pausaOra" aria-label="Ora di inizio pausa"></td>' +
     '<td class="c-fine" data-label="Fine"><input type="time" data-f="fine" aria-label="Fine" value="' + esc(g.fine) + '"></td>' +
-    '<td class="c-nota" data-label="Note"><input type="text" data-f="nota" aria-label="Note" value="' + esc(g.nota||'') + '" placeholder="—"></td>' +
+    '<td class="c-nota" data-label="📝 Nota del giorno"><input type="text" data-f="nota" maxlength="200" aria-label="Nota del giorno" value="' + esc(g.nota||'') + '" placeholder="Scrivi qui una nota per questo giorno…"></td>' +
     '<td class="c-az no-print"><div class="az">' +
       '<button type="button" data-act="copia" title="Copia questo orario sugli altri giorni di lavoro della settimana">⎘<span class="t"> Copia sugli altri</span></button>' +
-      '<button type="button" data-act="gcal" title="Aggiungi a Google Calendar">📅<span class="t"> Google Calendar</span></button>' +
     '</div></td>';
   aggiornaRiga(tr, g);
   return tr;
@@ -1289,16 +1286,37 @@ function eventi(g, spezza){
   return [{ s: dtStr(g.data, a), e: dtStr(g.data, b) }];
 }
 const titoloEvento = g => (state.settings.titolo || 'Lavoro') + (g.nota ? ' - ' + g.nota : '');
+const LS_ICS = 'pianificatore_orario_ics';
 function costruisciIcs(giorni){
-  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pianificatore Orario//IT','CALSCALE:GREGORIAN'];
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pianificatore Orario//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
   const stamp = new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
-  let n = 0;
-  giorni.forEach(g => eventi(g, state.settings.calPausa).forEach((ev, i) => {
-    n++;
-    lines.push('BEGIN:VEVENT', 'UID:' + g.data + '-' + i + '@pianificatore-orario', 'DTSTAMP:' + stamp,
-      'DTSTART:' + ev.s, 'DTEND:' + ev.e, 'SUMMARY:' + icsEsc(titoloEvento(g)),
-      'DESCRIPTION:' + icsEsc(g.pausa ? 'Pausa ' + pausaWindow(g) : ''), 'END:VEVENT');
-  }));
+  let prec = { n: 0, uid: {} };
+  try { const o = JSON.parse(localStorage.getItem(LS_ICS)); if (o && typeof o === 'object') prec = { n: +o.n || 0, uid: o.uid || {} }; } catch(e){}
+  const seq = Math.floor(Date.now()/1000);          // sempre crescente: il calendario considera questa versione più nuova
+  const uid = {}; let n = 0;
+  giorni.forEach(g => {
+    const ev = eventi(g, state.settings.calPausa);
+    ev.forEach((e, i) => {
+      n++;
+      const id = g.data + '-' + i + '@pianificatore-orario';
+      uid[id] = e.s;
+      lines.push('BEGIN:VEVENT', 'UID:' + id, 'DTSTAMP:' + stamp, 'SEQUENCE:' + seq,
+        'DTSTART:' + e.s, 'DTEND:' + e.e, 'SUMMARY:' + icsEsc(titoloEvento(g)),
+        'DESCRIPTION:' + icsEsc([g.pausa ? 'Pausa ' + pausaWindow(g) : 'Senza pausa', g.nota ? 'Nota: ' + g.nota : ''].filter(Boolean).join('\n')),
+        'TRANSP:TRANSPARENT', 'END:VEVENT');
+    });
+    // i blocchi che c'erano prima (o che ci potevano essere) e ora non ci sono più: annullati
+    for (let i = ev.length; i < 2; i++){
+      const id = g.data + '-' + i + '@pianificatore-orario';
+      lines.push('BEGIN:VEVENT', 'UID:' + id, 'DTSTAMP:' + stamp, 'SEQUENCE:' + seq, 'STATUS:CANCELLED',
+        'DTSTART:' + (prec.uid[id] || dtStr(g.data, 540)), 'DTEND:' + (prec.uid[id] || dtStr(g.data, 540)), 'SUMMARY:Annullato', 'END:VEVENT');
+    }
+  });
+  // giorni scomparsi dall'orario (es. «Genera» con meno settimane)
+  Object.keys(prec.uid).forEach(id => { if (!uid[id] && !giorni.some(g => id.startsWith(g.data + '-')))
+    lines.push('BEGIN:VEVENT', 'UID:' + id, 'DTSTAMP:' + stamp, 'SEQUENCE:' + seq, 'STATUS:CANCELLED',
+      'DTSTART:' + prec.uid[id], 'DTEND:' + prec.uid[id], 'SUMMARY:Annullato', 'END:VEVENT'); });
+  try { localStorage.setItem(LS_ICS, JSON.stringify({ n: seq, uid })); } catch(e){}
   lines.push('END:VCALENDAR');
   return n ? lines.join('\r\n') : null;
 }
@@ -1374,14 +1392,25 @@ function bind(){
   $('btnSalvaCopia').onclick = () => toast(salvaCopia() ? 'Copia salvata' : 'Niente da salvare');
   $('copieLista').addEventListener('click', e => {
     const b = e.target.closest('[data-copia]');
-    if (b) ripristinaCopia(+b.dataset.copia);
+    if (b) return ripristinaCopia(+b.dataset.copia);
+    const d = e.target.closest('[data-elimina]');
+    if (d){
+      if (!confirm('Eliminare questa copia di sicurezza? Non si può annullare.')) return;
+      const a = leggiCopie(); a.splice(+d.dataset.elimina, 1);
+      try { localStorage.setItem(LS_COPIE, JSON.stringify(a)); } catch(x){}
+      renderCopie(); toast('Copia eliminata'); return;
+    }
+    if (e.target.closest('#btnEliminaCopie')){
+      if (!confirm('Eliminare TUTTE le copie di sicurezza? Non si può annullare.')) return;
+      try { localStorage.removeItem(LS_COPIE); } catch(x){}
+      renderCopie(); toast('Copie eliminate');
+    }
   });
   $('btnRicalcola').onclick = ricalcolaOre;
   $('btnStampa').onclick = apriStampa;
   $('btnXlsx').onclick = esportaXlsx;
   $('btnJson').onclick = exportJson;
   $('btnCsv').onclick = exportCsv;
-  $('btnGcal').onclick = () => { if (serve()) inviaIcs(state.giorni, 'orario.ics'); };
   $('btnIcs').onclick = () => {
     if (!serve()) return;
     const ics = costruisciIcs(state.giorni);
@@ -1632,12 +1661,13 @@ function renderCalendario(){
       if (ore > 0) cl.push('lav');
       let inner = '<span class="n">' + d.getDate() + '</span>';
       if (g && g.festivo) inner += '<i class="fest"></i>';
+      if (g && g.nota) inner += '<i class="nt">📝</i>';
       if (ore > 0){
         inner += '<b class="h">' + fmtDur(ore) + '</b>';
         if (ui.orari) inner += '<small class="io">' + oraIO(g.inizio) + '<br>' + oraIO(g.fine) + '</small>';
       }
       if (g){
-        const et = GL[d.getDay()] + ' ' + d.getDate() + ' ' + NOMI_MESE[d.getMonth()] + (ore > 0 ? ', ' + fmtDur(ore) : ', riposo');
+        const et = GL[d.getDay()] + ' ' + d.getDate() + ' ' + NOMI_MESE[d.getMonth()] + (ore > 0 ? ', ' + fmtDur(ore) : ', riposo') + (g.nota ? ', nota: ' + g.nota : '');
         const stile = ore > 0 ? ' style="--p:' + Math.round(10 + 30*Math.min(1, ore/maxMin)) + '%"' : '';
         righe += '<button type="button" class="' + cl.join(' ') + '" data-i="' + info.i + '"' + stile + ' aria-label="' + esc(et) + '">' + inner + '</button>';
       } else {
@@ -1792,6 +1822,10 @@ function docAsl(){
     '<div class="bt"><div class="rg"><img src="icone/logo-regione.png" alt="Regione Piemonte"><div>www.regione.piemonte.it/sanita</div></div><div class="sn"><img class="vs" src="icone/logo-valsangone.png" alt="Ass. ValSangone Turismo"><img src="icone/logo-sanita.png" alt="una sanità in salute fa bene a tutti"></div></div><div class="lollo">by Lollo ®2026</div></body></html>';
 }
 function docStampa(){
+  const h = docStampaBase();
+  return stp.stile === 'bn' ? h.replace('</style>', 'html{filter:grayscale(1)}</style>') : h;
+}
+function docStampaBase(){
   if (stp.lay === 'asl') return docAsl();
   const gg = giorniStampa();
   if (!gg.length){ const mr = meseRiep(); return '<!doctype html><meta charset="utf-8"><body style="font:16px system-ui;padding:40px;color:#444">Nessun giorno in programma per ' + (stp.per === 'tutto' ? 'questo periodo' : NOMI_MESE[mr.m] + ' ' + mr.y) + '.<br>Scegli un altro periodo.</body>'; }
@@ -2080,7 +2114,6 @@ function bindUi(){
     if (Math.abs(dx) > 60) spostaMese(dx < 0 ? 1 : -1);
   });
   $('btnModifica').onclick = () => vaiModifica();
-  $('hGcal').onclick = () => { if (serve()) inviaIcs(state.giorni, 'orario.ics'); };
   $('hStampa').onclick = apriStampa;
   $('pLay').onchange = () => { stp.lay = $('pLay').value; if ((stp.lay === 'riepilogo' || stp.lay === 'asl') && stp.per === 'tutto'){ stp.per = 'prec'; $('pPer').value = 'prec'; } salvaSt(); anteprima(); };
   $('pMese').onchange = () => { stp.mese = $('pMese').value; salvaSt(); anteprima(); };
