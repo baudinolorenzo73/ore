@@ -506,6 +506,7 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
       <label id="pNomeL" hidden>Nome e cognome<input type="text" id="pNome" maxlength="80" autocomplete="name"></label>
       <label id="pDestL" hidden>Destinatario<input type="text" id="pDest" maxlength="80"></label>
       <label id="pSertL" hidden>Ore a settimana (SerD)<input type="number" id="pSert" min="1" max="60" step="0.5" inputmode="decimal"></label>
+      <label id="pSertIL" hidden>Inizio tirocinio (SerD)<input type="date" id="pSertI"></label>
       <label id="pSertML" hidden>Max ore al giorno (SerD)<input type="number" id="pSertM" min="1" max="16" step="0.5" inputmode="decimal"></label>
     </div>
     <label class="chk"><input type="checkbox" id="pRimb"><span>Mostra il rimborso (€)</span></label>
@@ -1717,7 +1718,7 @@ function spostaMese(dm){
 
 /* ---------- STAMPA ed EXCEL ---------- */
 const LS_ST = 'pianificatore_orario_stampa';
-const ST_DEF = { lay:'asl', stile:'colore', per:'prec', rimb:true, note:true, logo:true, nome:'Lorenzo Baudino', dest:'SerD', mese:'', sertOre:25, sertMax:8, extra:false };
+const ST_DEF = { lay:'asl', stile:'colore', per:'prec', rimb:true, note:true, logo:true, nome:'Lorenzo Baudino', dest:'SerD', mese:'', sertOre:25, sertMax:8, sertInizio:'2026-12-15', extra:false };
 const stp = Object.assign({}, ST_DEF);
 function leggiSt(){
   try {
@@ -1730,11 +1731,13 @@ function leggiSt(){
     if (/^ser\.?t$/i.test(stp.dest.trim())) stp.dest = 'SerD';
     if (typeof o.sertOre === 'number' && o.sertOre >= 1 && o.sertOre <= 60) stp.sertOre = o.sertOre;
     if (typeof o.sertMax === 'number' && o.sertMax >= 1 && o.sertMax <= 16) stp.sertMax = o.sertMax;
+    if (typeof o.sertInizio === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.sertInizio)) stp.sertInizio = o.sertInizio;
+    if (!o.sertInizio15){ stp.sertInizio = '2026-12-15'; }   // una tantum: l'inizio ASL è il 15, non il 14
     if (typeof o.mese === 'string' && /^\d{4}-\d{2}$/.test(o.mese)) stp.mese = o.mese;
     ['rimb','note','logo','extra'].forEach(k => { if (typeof o[k] === 'boolean') stp[k] = o[k]; });
   } catch(e){}
 }
-function salvaSt(){ try { localStorage.setItem(LS_ST, JSON.stringify(stp)); } catch(e){} }
+function salvaSt(){ try { localStorage.setItem(LS_ST, JSON.stringify(Object.assign({ sertInizio15:true }, stp))); } catch(e){} }
 function meseRiep(){
   if (stp.per === 'scelto' && /^\d{4}-\d{2}$/.test(stp.mese)){ const [y,m] = stp.mese.split('-').map(Number); return { y, m: m-1 }; }
   if (stp.per === 'mese' && meseVisto) return { y: meseVisto.y, m: meseVisto.m };
@@ -1753,7 +1756,7 @@ function pianoSettimanaSert(week){
   const step = (lim % 60 === 0 && maxMin % 60 === 0) ? 60 : (st.granularita || 30);   // ore piene (:00) quando i conti tornano
   const copia = week.map(g => ({ data:g.data, dow:g.dow, pos:g.pos, festivo:g.festivo, nota:g.nota || '', tipo:'riposo', inizio:st.oraInizio, fine:st.oraInizio, pausa: g.noPausa ? 0 : st.pausaMin }));
   const festVero = d => d.festivo && !/chiusura|vigilia/i.test(d.festivo);   // il 24 dicembre non è festivo in Italia
-  const elig = copia.filter(d => d.dow !== 0 && !festVero(d));
+  const elig = copia.filter(d => d.dow !== 0 && !festVero(d) && (!stp.sertInizio || d.data >= stp.sertInizio));   // niente giorni prima dell'inizio tirocinio
   const orig = new Map(week.map(g => [g.data, g]));
   const gia = elig.filter(d => orig.get(d.data).tipo === 'lavoro' && oreGiorno(orig.get(d.data)) > 0).sort((x,y) => x.pos - y.pos);
   const altri = elig.filter(d => !gia.includes(d) && d.dow !== 6).sort((x,y) => x.pos - y.pos);
@@ -1937,7 +1940,7 @@ function campiStampa(){
   $('pMeseL').hidden = stp.per !== 'scelto';
   const r = stp.lay === 'riepilogo' || stp.lay === 'asl';
   $('pExtraL').hidden = stp.lay !== 'asl';
-  $('pNomeL').hidden = !r; $('pDestL').hidden = stp.lay !== 'riepilogo'; $('pSertL').hidden = !r; $('pSertML').hidden = !r;
+  $('pNomeL').hidden = !r; $('pDestL').hidden = stp.lay !== 'riepilogo'; $('pSertL').hidden = !r; $('pSertML').hidden = !r; $('pSertIL').hidden = !r;
   const av = $('pAvv'); av.hidden = !r;
   if (r){
     const lim = Math.round(stp.sertOre * 60), ko = settimaneSert().filter(s => !s.ok);
@@ -1963,7 +1966,7 @@ function anteprima(){
 function apriStampa(){
   if (!serve()) return;
   if (!stp.mese){ const m = meseRiep(); stp.mese = m.y + '-' + pad(m.m + 1); }
-  $('pMese').value = stp.mese; $('pNome').value = stp.nome; $('pSert').value = stp.sertOre; $('pSertM').value = stp.sertMax; $('pDest').value = stp.dest;
+  $('pMese').value = stp.mese; $('pNome').value = stp.nome; $('pSert').value = stp.sertOre; $('pSertM').value = stp.sertMax; $('pSertI').value = stp.sertInizio; $('pDest').value = stp.dest;
   $('pLay').value = stp.lay; $('pStile').value = stp.stile; $('pPer').value = stp.per;
   $('pExtra').checked = stp.extra; $('pRimb').checked = stp.rimb; $('pNote').checked = stp.note; $('pLogo').checked = stp.logo;
   $('dlgStampa').showModal();
@@ -2118,6 +2121,7 @@ function bindUi(){
   $('pLay').onchange = () => { stp.lay = $('pLay').value; if ((stp.lay === 'riepilogo' || stp.lay === 'asl') && stp.per === 'tutto'){ stp.per = 'prec'; $('pPer').value = 'prec'; } salvaSt(); anteprima(); };
   $('pMese').onchange = () => { stp.mese = $('pMese').value; salvaSt(); anteprima(); };
   $('pSert').oninput = () => { const v = parseFloat(String($('pSert').value).replace(',', '.')); if (isFinite(v) && v >= 1 && v <= 60){ stp.sertOre = v; salvaSt(); anteprima(); } };
+  $('pSertI').onchange = () => { if (/^\d{4}-\d{2}-\d{2}$/.test($('pSertI').value)){ stp.sertInizio = $('pSertI').value; salvaSt(); anteprima(); } };
   $('pSertM').oninput = () => { const v = parseFloat(String($('pSertM').value).replace(',', '.')); if (isFinite(v) && v >= 1 && v <= 16){ stp.sertMax = v; salvaSt(); anteprima(); } };
   $('pNome').oninput = () => { stp.nome = $('pNome').value; salvaSt(); anteprima(); };
   $('pDest').oninput = () => { stp.dest = $('pDest').value; salvaSt(); anteprima(); };
