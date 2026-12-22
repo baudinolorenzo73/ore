@@ -230,7 +230,7 @@ dialog.sheet.wide{max-width:940px;max-height:94vh}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
 .pgrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
 #pFirmeControls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;align-items:end}
-#pFirmeWidth{min-height:32px;padding:0;border:0;background:transparent;accent-color:var(--accent);cursor:pointer}
+#pFirmeScale{min-height:32px;padding:0;border:0;background:transparent;accent-color:var(--accent);cursor:pointer}
 #pWrap{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#cbd5e1;max-height:56vh;overflow:auto;padding:8px}
 #pBox{position:relative;margin:0 auto}
 #pFrame{position:absolute;left:0;top:0;border:0;background:#fff;transform-origin:0 0;box-shadow:0 2px 10px rgba(0,0,0,.3)}
@@ -515,8 +515,8 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
           <label class="field" for="pFirme">Firme giornaliere — solo su questo dispositivo
             <input type="file" id="pFirme" accept="image/png,image/jpeg,image/webp" multiple>
           </label>
-          <label class="field" for="pFirmeWidth"><span>Larghezza firme: <output id="pFirmeWidthValue">150%</output></span>
-            <input type="range" id="pFirmeWidth" min="100" max="200" step="10" value="150" aria-describedby="pFirmeWidthValue">
+          <label class="field" for="pFirmeScale"><span>Ingrandimento proporzionale firme: <output id="pFirmeScaleValue">150%</output></span>
+            <input type="range" id="pFirmeScale" min="100" max="200" step="10" value="150" aria-describedby="pFirmeScaleValue">
           </label>
         </div>
         <div class="exp"><small id="pFirmeInfo" class="nota" role="status" aria-live="polite">Per ogni giorno lavorato verrà scelta una firma casuale. Seleziona fino a 30 immagini PNG, JPG o WebP; non vengono inviate né salvate.</small>
@@ -1739,7 +1739,7 @@ function spostaMese(dm){
 
 /* ---------- STAMPA ed EXCEL ---------- */
 const LS_ST = 'pianificatore_orario_stampa';
-const ST_DEF = { lay:'asl', stile:'colore', per:'prec', rimb:true, note:true, logo:true, nome:'Lorenzo Baudino', dest:'SerD', mese:'', sertOre:25, sertMax:8, sertInizio:'2026-12-15', firmaLarghezza:150, extra:false };
+const ST_DEF = { lay:'asl', stile:'colore', per:'prec', rimb:true, note:true, logo:true, nome:'Lorenzo Baudino', dest:'SerD', mese:'', sertOre:25, sertMax:8, sertInizio:'2026-12-15', firmaScala:150, extra:false };
 const stp = Object.assign({}, ST_DEF);
 let firmeSerdData = [], firmaPerData = new Map(), richiestaFirme = 0;
 function firmaGiornoHtml(data){
@@ -1791,7 +1791,8 @@ function leggiSt(){
     if (typeof o.sertOre === 'number' && o.sertOre >= 1 && o.sertOre <= 60) stp.sertOre = o.sertOre;
     if (typeof o.sertMax === 'number' && o.sertMax >= 1 && o.sertMax <= 16) stp.sertMax = o.sertMax;
     if (dataValida(o.sertInizio)) stp.sertInizio = o.sertInizio;
-    if (Number.isFinite(o.firmaLarghezza)) stp.firmaLarghezza = clamp(Math.round(o.firmaLarghezza / 10) * 10, 100, 200);
+    const firmaScala = Number.isFinite(o.firmaScala) ? o.firmaScala : o.firmaLarghezza;
+    if (Number.isFinite(firmaScala)) stp.firmaScala = clamp(Math.round(firmaScala / 10) * 10, 100, 200);
     if (!o.sertInizio15){ stp.sertInizio = '2026-12-15'; }   // una tantum: l'inizio ASL è il 15, non il 14
     if (typeof o.mese === 'string' && /^\d{4}-\d{2}$/.test(o.mese)) stp.mese = o.mese;
     ['rimb','note','logo','extra'].forEach(k => { if (typeof o[k] === 'boolean') stp[k] = o[k]; });
@@ -1858,7 +1859,7 @@ function settimaneDi(gg){
 const dm = iso => { const d = fromISO(iso); return d.getDate() + ' ' + MESI[d.getMonth()]; };
 function docAsl(){
   const mr = meseRiep(), nGg = new Date(mr.y, mr.m + 1, 0).getDate(), ex = stp.extra, GS = 'DLMMGVS';
-  const firmaScale = stp.firmaLarghezza / 100;
+  const firmaScale = stp.firmaScala / 100;
   const map = new Map(); settimaneSert().forEach(s => s.nel.forEach(g => map.set(g.data, g)));
   let tot = 0, rows = '';
   for (let d = 1; d <= 31; d++){
@@ -1877,7 +1878,7 @@ function docAsl(){
     '.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #000;padding-bottom:5px}.top .lg{display:flex;align-items:center;gap:12px}.top .lg img{height:15mm}.top h1{margin:0;font-size:26px;letter-spacing:.5px}.top .az{font-size:11px;font-style:italic;color:#333}' +
     '.top .ind{text-align:right;font-size:9.5px;font-style:italic;line-height:1.5}.inv{margin:7px 0 6px;font-size:12.5px}' +
     '.id{display:flex;gap:14px;font-size:12px;margin-bottom:4px}.id span{flex:1;border-bottom:1px solid #000;padding:0 4px 1px;min-height:17px}.id .l{flex:none;border:0;padding:0}.id u{text-decoration:underline}' +
-    'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #000;height:5.5mm;padding:0 5px;text-align:center;font-size:12px}th{font-weight:400;font-size:11px;height:5.5mm;padding:0 2px}.firma-giorno{padding:1px 3px}.firma-giorno img{display:block;width:auto;height:4.7mm;max-width:' + (96 / firmaScale) + '%;margin:auto;object-fit:contain;transform:scaleX(' + firmaScale + ');transform-origin:center}' +
+    'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #000;height:5.5mm;padding:0 5px;text-align:center;font-size:12px}th{font-weight:400;font-size:11px;height:5.5mm;padding:0 2px}.firma-giorno{padding:1px 3px;overflow:visible}.firma-giorno img{position:relative;z-index:2;display:block;width:auto;height:4.7mm;margin:auto;object-fit:contain;transform:scale(' + firmaScale + ');transform-origin:center}' +
     'td.g{text-align:center;font-size:11px;width:10%}td.g i{font-size:8.5px;color:#444;font-style:normal}td.s{font-size:10.5px;width:9%}' +
     '.tt{margin:5px 0 0;text-align:right;font-size:11px}.ft{margin-top:6px;text-align:right;font-size:12.5px;height:13mm}.ft div{display:inline-block;min-width:80mm;text-align:center}' +
     '.bt{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px}.bt .rg img{height:11mm;display:block}.bt .rg div{border-top:1px solid #000;margin-top:2px;padding-top:1px;font-size:9px;width:62mm}.bt .sn{display:flex;flex-direction:column;align-items:flex-end;gap:1.5mm;width:80mm}.bt .sn img.vs{align-self:center}.bt .sn img{height:13mm;display:block}.bt .sn img.vs{height:16mm}.lollo{text-align:center;font-size:8px;color:#888;margin-top:3px}';
@@ -2036,7 +2037,7 @@ function apriStampa(){
   firmaPerData.clear();
   if (!stp.mese){ const m = meseRiep(); stp.mese = m.y + '-' + pad(m.m + 1); }
   $('pMese').value = stp.mese; $('pNome').value = stp.nome; $('pSert').value = stp.sertOre; $('pSertM').value = stp.sertMax; $('pSertI').value = stp.sertInizio; $('pDest').value = stp.dest;
-  $('pFirmeWidth').value = String(stp.firmaLarghezza); $('pFirmeWidthValue').textContent = stp.firmaLarghezza.toLocaleString('it-IT',{maximumFractionDigits:0}) + '%';
+  $('pFirmeScale').value = String(stp.firmaScala); $('pFirmeScaleValue').textContent = stp.firmaScala.toLocaleString('it-IT',{maximumFractionDigits:0}) + '%';
   $('pLay').value = stp.lay; $('pStile').value = stp.stile; $('pPer').value = stp.per;
   $('pExtra').checked = stp.extra; $('pRimb').checked = stp.rimb; $('pNote').checked = stp.note; $('pLogo').checked = stp.logo;
   $('dlgStampa').showModal();
@@ -2202,11 +2203,11 @@ function bindUi(){
   $('pExtra').onchange = () => { stp.extra = $('pExtra').checked; salvaSt(); anteprima(); };
   $('pLogo').onchange = () => { stp.logo = $('pLogo').checked; salvaSt(); anteprima(); };
   $('pFirme').onchange = () => caricaFirmeSerd($('pFirme').files);
-  $('pFirmeWidth').oninput = () => {
-    const v = Number($('pFirmeWidth').value);
+  $('pFirmeScale').oninput = () => {
+    const v = Number($('pFirmeScale').value);
     if (!Number.isFinite(v)) return;
-    stp.firmaLarghezza = clamp(Math.round(v / 10) * 10, 100, 200);
-    $('pFirmeWidthValue').textContent = stp.firmaLarghezza.toLocaleString('it-IT',{maximumFractionDigits:0}) + '%';
+    stp.firmaScala = clamp(Math.round(v / 10) * 10, 100, 200);
+    $('pFirmeScaleValue').textContent = stp.firmaScala.toLocaleString('it-IT',{maximumFractionDigits:0}) + '%';
     salvaSt(); anteprima();
   };
   $('pFirmeClear').onclick = () => {
