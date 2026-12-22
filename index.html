@@ -229,11 +229,16 @@ tr.flash{animation:pulsa .8s ease-out 3}
 dialog.sheet.wide{max-width:940px;max-height:94vh}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
 .pgrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
-#pFirmeControls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;align-items:end}
-#pFirmeScale{min-height:32px;padding:0;border:0;background:transparent;accent-color:var(--accent);cursor:pointer}
-.pFirmaPad{display:grid;gap:8px;margin-top:12px}
+.firma-scopes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;margin-top:12px}
+.firma-scope{display:grid;align-content:start;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
+.firma-scope h3{margin:0;font-size:14px;color:var(--ink)}
+.firma-scope .field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.firma-scope input[type="range"]{min-height:32px;padding:0;border:0;background:transparent;accent-color:var(--accent);cursor:pointer}
 .pFirmaTitle{font-size:13px;font-weight:650;color:var(--ink)}
-#pFirmaCanvas{display:block;width:100%;height:clamp(100px,18vw,150px);border:1px solid var(--line);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair}
+.pFirmaCanvas{display:block;width:100%;height:clamp(100px,18vw,150px);border:1px solid var(--line);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair}
+.firma-scope small,.firma-storage small{color:var(--muted);font-size:12px}
+.firma-storage{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.firma-storage .exp{flex:1}
 .pFirmaActions{display:flex;flex-wrap:wrap;gap:8px}
 .pFirmaActions button{min-height:40px;padding:6px 12px;font-size:13px}
 .pFirmaActions button:disabled{opacity:.45}
@@ -517,27 +522,44 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
       <label id="pSertIL" hidden>Inizio tirocinio (SerD)<input type="date" id="pSertI"></label>
       <label id="pSertML" hidden>Max ore al giorno (SerD)<input type="number" id="pSertM" min="1" max="16" step="0.5" inputmode="decimal"></label>
       <div id="pFirmeBox" class="full" hidden>
-        <div id="pFirmeControls">
-          <label class="field" for="pFirme">Immagini o archivio ZIP firme — solo su questo dispositivo
-            <input type="file" id="pFirme" accept="image/png,image/jpeg,image/webp,.zip,application/zip,application/x-zip-compressed" multiple>
-          </label>
-          <label class="field" for="pFirmeScale"><span>Ingrandimento proporzionale firme: <output id="pFirmeScaleValue">150%</output></span>
-            <input type="range" id="pFirmeScale" min="100" max="250" step="10" value="150" aria-describedby="pFirmeScaleValue">
-          </label>
+        <div class="firma-scopes">
+          <section class="firma-scope" aria-labelledby="pFirmeGiornoTitolo">
+            <h3 id="pFirmeGiornoTitolo">Firme giornaliere</h3>
+            <label class="field" for="pFirme">Carica immagini o ZIP
+              <input type="file" id="pFirme" accept="image/png,image/jpeg,image/webp,.zip,application/zip,application/x-zip-compressed" multiple>
+            </label>
+            <label class="field" for="pFirmeScale"><span>Ingrandimento: <output id="pFirmeScaleValue">150%</output></span>
+              <input type="range" id="pFirmeScale" min="100" max="250" step="10" value="150" aria-describedby="pFirmeScaleValue">
+            </label>
+            <span class="pFirmaTitle">Disegna firme per i giorni</span>
+            <canvas class="pFirmaCanvas" id="pFirmaCanvasGiorni" aria-label="Area per disegnare una firma giornaliera"></canvas>
+            <div class="pFirmaActions">
+              <button type="button" id="pFirmaDailyUndo" disabled>Annulla tratto</button>
+              <button type="button" id="pFirmaDailyErase" disabled>Pulisci</button>
+              <button type="button" id="pFirmaDaily" disabled>Aggiungi ai giorni</button>
+            </div>
+            <small id="pFirmaDailyInfo">Nessuna firma giornaliera caricata.</small>
+          </section>
+          <section class="firma-scope" aria-labelledby="pFirmaFooterTitolo">
+            <h3 id="pFirmaFooterTitolo">Firma in calce, dopo il logo</h3>
+            <label class="field" for="pFirmaFooterScale"><span>Ingrandimento: <output id="pFirmaFooterScaleValue">150%</output></span>
+              <input type="range" id="pFirmaFooterScale" min="100" max="250" step="10" value="150" aria-describedby="pFirmaFooterScaleValue">
+            </label>
+            <span class="pFirmaTitle">Disegna la firma in calce</span>
+            <canvas class="pFirmaCanvas" id="pFirmaCanvasFooter" aria-label="Area per disegnare la firma in calce"></canvas>
+            <div class="pFirmaActions">
+              <button type="button" id="pFirmaFooterUndo" disabled>Annulla tratto</button>
+              <button type="button" id="pFirmaFooterErase" disabled>Pulisci</button>
+              <button type="button" id="pFirmaFooter" disabled>Imposta in calce</button>
+            </div>
+            <small id="pFirmaFooterInfo">Nessuna firma in calce impostata.</small>
+          </section>
         </div>
-        <div class="pFirmaPad">
-          <span class="pFirmaTitle">Disegna con penna o dito</span>
-          <canvas id="pFirmaCanvas" aria-label="Area per disegnare la firma"></canvas>
-          <div class="pFirmaActions">
-            <button type="button" id="pFirmaUndo" disabled>Annulla tratto</button>
-            <button type="button" id="pFirmaErase" disabled>Pulisci</button>
-            <button type="button" id="pFirmaDaily" disabled>Aggiungi ai giorni</button>
-            <button type="button" id="pFirmaFooter" disabled>Metti anche in calce</button>
-          </div>
-          <small class="nota">Le firme disegnate restano in memoria solo durante questa sessione.</small>
+        <div class="firma-storage">
+          <small id="pFirmeInfo" role="status" aria-live="polite">Le firme salvate restano in questo browser e dispositivo; non vengono inviate né sincronizzate.</small>
+          <button type="button" id="pFirmeSave" disabled>Salva firme su questo dispositivo</button>
+          <button type="button" id="pFirmeClear" hidden>Rimuovi firme salvate</button>
         </div>
-        <div class="exp"><small id="pFirmeInfo" class="nota" role="status" aria-live="polite">Seleziona fino a 30 immagini PNG, JPG o WebP, anche dentro un archivio ZIP. I file restano in memoria nel browser e non vengono inviati né salvati.</small>
-          <button type="button" id="pFirmeClear" hidden>Rimuovi firme</button></div>
       </div>
     </div>
     <label class="chk"><input type="checkbox" id="pRimb"><span>Mostra il rimborso (€)</span></label>
@@ -1756,53 +1778,60 @@ function spostaMese(dm){
 
 /* ---------- STAMPA ed EXCEL ---------- */
 const LS_ST = 'pianificatore_orario_stampa';
-const ST_DEF = { lay:'asl', stile:'colore', per:'prec', rimb:true, note:true, logo:true, nome:'Lorenzo Baudino', dest:'SerD', mese:'', sertOre:25, sertMax:8, sertInizio:'2026-12-15', firmaScala:150, extra:false };
+const ST_DEF = { lay:'asl', stile:'colore', per:'prec', rimb:true, note:true, logo:true, nome:'Lorenzo Baudino', dest:'SerD', mese:'', sertOre:25, sertMax:8, sertInizio:'2026-12-15', firmaScala:150, firmaFooterScala:150, extra:false };
 const stp = Object.assign({}, ST_DEF);
 let firmeSerdData = [], firmaPerData = new Map(), richiestaFirme = 0;
-let firmaFooterData = '', firmaTratti = [], firmaTrattoAttivo = null, firmaDpr = 1;
-const firmaCanvas = () => $('pFirmaCanvas');
-function disegnaFirmaCanvas(){
-  const c = firmaCanvas(), ctx = c.getContext('2d');
+let firmaFooterData = '', firmeLocaliCaricate = false, firmeSalvateLocalmente = false, firmeStorageErrore = '', caricamentoFirmePromise = null;
+const FIRME_DB = 'pianificatore-orario-firme', FIRME_STORE = 'firme';
+const firmaPads = {
+  giornaliere:{id:'pFirmaCanvasGiorni',tratti:[],dpr:1,undo:'pFirmaDailyUndo',erase:'pFirmaDailyErase'},
+  footer:{id:'pFirmaCanvasFooter',tratti:[],dpr:1,undo:'pFirmaFooterUndo',erase:'pFirmaFooterErase'}
+};
+function disegnaFirmaPad(pad){
+  const c = $(pad.id), ctx = c.getContext('2d');
   ctx.clearRect(0, 0, c.width, c.height);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111827'; ctx.fillStyle = '#111827';
-  firmaTratti.forEach(tratto => {
+  pad.tratti.forEach(tratto => {
     if (!tratto.length) return;
     const primo = tratto[0], x0 = primo.x * c.width, y0 = primo.y * c.height;
     if (tratto.length === 1){
-      ctx.beginPath(); ctx.arc(x0, y0, Math.max(1.2, 1.8 * (0.55 + primo.p)) * firmaDpr, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x0, y0, Math.max(1.2, 1.8 * (0.55 + primo.p)) * pad.dpr, 0, Math.PI * 2); ctx.fill();
       return;
     }
     for (let i = 1; i < tratto.length; i++){
       const a = tratto[i-1], b = tratto[i];
       ctx.beginPath(); ctx.moveTo(a.x * c.width, a.y * c.height); ctx.lineTo(b.x * c.width, b.y * c.height);
-      ctx.lineWidth = Math.max(1.2, 1.6 + 2.8 * ((a.p + b.p) / 2)) * firmaDpr;
+      ctx.lineWidth = Math.max(1.2, 1.6 + 2.8 * ((a.p + b.p) / 2)) * pad.dpr;
       ctx.stroke();
     }
   });
-  const attiva = firmaTratti.length > 0;
-  $('pFirmaUndo').disabled = !attiva;
-  $('pFirmaErase').disabled = !attiva;
-  $('pFirmaDaily').disabled = !attiva;
-  $('pFirmaFooter').disabled = !attiva;
+  const attiva = pad.tratti.length > 0;
+  $(pad.undo).disabled = !attiva;
+  $(pad.erase).disabled = !attiva;
+  if (pad === firmaPads.giornaliere) $('pFirmaDaily').disabled = !attiva || firmeSerdData.length >= MAX_FIRME;
+  else $('pFirmaFooter').disabled = !attiva;
 }
-function ridimensionaFirmaCanvas(){
-  const c = firmaCanvas(), rect = c.getBoundingClientRect();
+function ridimensionaFirmaPad(pad){
+  const c = $(pad.id), rect = c.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
-  firmaDpr = Math.min(window.devicePixelRatio || 1, 3);
-  const w = Math.round(rect.width * firmaDpr), h = Math.round(rect.height * firmaDpr);
+  pad.dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const w = Math.round(rect.width * pad.dpr), h = Math.round(rect.height * pad.dpr);
   if (c.width === w && c.height === h) return;
-  c.width = w; c.height = h; disegnaFirmaCanvas();
+  c.width = w; c.height = h; disegnaFirmaPad(pad);
 }
 function aggiornaStatoFirme(){
   const n = firmeSerdData.length, haFooter = !!firmaFooterData;
-  $('pFirmeInfo').textContent = n || haFooter
-    ? n + (n === 1 ? ' firma per i giorni' : ' firme per i giorni') + (haFooter ? ' · firma in calce impostata' : '') + '. Solo in memoria in questa sessione.'
-    : 'Seleziona fino a 30 immagini PNG, JPG o WebP, anche dentro un archivio ZIP, oppure disegna con penna o dito. Le firme restano in memoria nel browser.';
-  $('pFirmeClear').hidden = !n && !haFooter;
-  $('pFirmaFooter').textContent = haFooter ? 'Aggiorna firma in calce' : 'Metti anche in calce';
+  const archivio = firmeStorageErrore ? 'Archivio locale: ' + firmeStorageErrore : firmeSalvateLocalmente ? 'Firme salvate su questo dispositivo.' : 'Firme non ancora salvate in locale.';
+  $('pFirmeInfo').textContent = archivio + ' Restano in questo browser e non vengono inviate né sincronizzate.';
+  $('pFirmaDailyInfo').textContent = n + (n === 1 ? ' firma disponibile per i giorni.' : ' firme disponibili per i giorni.');
+  $('pFirmaFooterInfo').textContent = haFooter ? 'Firma in calce impostata.' : 'Nessuna firma in calce impostata.';
+  $('pFirmeSave').disabled = !n && !haFooter;
+  $('pFirmeClear').hidden = !n && !haFooter && !firmeSalvateLocalmente;
+  $('pFirmaFooter').textContent = haFooter ? 'Aggiorna firma in calce' : 'Imposta in calce';
+  $('pFirmaDaily').disabled = !firmaPads.giornaliere.tratti.length || n >= MAX_FIRME;
 }
-function catturaFirmaDisegnata(){
-  const sorgente = firmaCanvas(), ctx = sorgente.getContext('2d'), {width,height} = sorgente;
+function catturaFirmaDisegnata(pad){
+  const sorgente = $(pad.id), ctx = sorgente.getContext('2d'), {width,height} = sorgente;
   const pixels = ctx.getImageData(0, 0, width, height).data;
   let minX = width, minY = height, maxX = -1, maxY = -1;
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++){
@@ -1811,39 +1840,116 @@ function catturaFirmaDisegnata(){
     if (y < minY) minY = y; if (y > maxY) maxY = y;
   }
   if (maxX < minX) throw new Error('Disegna prima la firma nell’area bianca.');
-  const pad = Math.round(5 * firmaDpr), sx = Math.max(0, minX - pad), sy = Math.max(0, minY - pad);
-  const sw = Math.min(width - sx, maxX - minX + pad * 2), sh = Math.min(height - sy, maxY - minY + pad * 2);
+  const margine = Math.round(5 * pad.dpr), sx = Math.max(0, minX - margine), sy = Math.max(0, minY - margine);
+  const sw = Math.min(width - sx, maxX - minX + margine * 2), sh = Math.min(height - sy, maxY - minY + margine * 2);
   const out = document.createElement('canvas'); out.width = sw; out.height = sh;
   out.getContext('2d').drawImage(sorgente, sx, sy, sw, sh, 0, 0, sw, sh);
   return out.toDataURL('image/png');
 }
-function puntoFirma(e){
-  const r = firmaCanvas().getBoundingClientRect();
+function puntoFirma(e,pad){
+  const r = $(pad.id).getBoundingClientRect();
   return {x:clamp((e.clientX-r.left)/r.width,0,1),y:clamp((e.clientY-r.top)/r.height,0,1),p:e.pointerType === 'mouse' ? 0.5 : clamp(e.pressure || 0.5,0.12,1)};
 }
-function agganciaFirmaCanvas(){
-  const c = firmaCanvas();
-  ridimensionaFirmaCanvas();
-  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(ridimensionaFirmaCanvas).observe(c);
-  else window.addEventListener('resize', ridimensionaFirmaCanvas);
+function agganciaFirmaPad(pad){
+  const c = $(pad.id), ridimensiona = () => ridimensionaFirmaPad(pad);
+  ridimensiona();
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(ridimensiona).observe(c);
+  else window.addEventListener('resize', ridimensiona);
   c.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    e.preventDefault(); ridimensionaFirmaCanvas();
-    firmaTrattoAttivo = [puntoFirma(e)]; firmaTratti.push(firmaTrattoAttivo);
-    c.setPointerCapture(e.pointerId); disegnaFirmaCanvas();
+    e.preventDefault(); ridimensiona();
+    pad.trattoAttivo = [puntoFirma(e,pad)]; pad.tratti.push(pad.trattoAttivo);
+    c.setPointerCapture(e.pointerId); disegnaFirmaPad(pad);
   });
   c.addEventListener('pointermove', e => {
-    if (!firmaTrattoAttivo || !c.hasPointerCapture(e.pointerId)) return;
-    e.preventDefault(); firmaTrattoAttivo.push(puntoFirma(e)); disegnaFirmaCanvas();
+    if (!pad.trattoAttivo || !c.hasPointerCapture(e.pointerId)) return;
+    e.preventDefault(); pad.trattoAttivo.push(puntoFirma(e,pad)); disegnaFirmaPad(pad);
   });
   const fine = e => {
-    if (!firmaTrattoAttivo) return;
-    if (e.type === 'pointerup') firmaTrattoAttivo.push(puntoFirma(e));
+    if (!pad.trattoAttivo) return;
+    if (e.type === 'pointerup') pad.trattoAttivo.push(puntoFirma(e,pad));
     if (c.hasPointerCapture(e.pointerId)) c.releasePointerCapture(e.pointerId);
-    firmaTrattoAttivo = null; disegnaFirmaCanvas();
+    pad.trattoAttivo = null; disegnaFirmaPad(pad);
   };
   c.addEventListener('pointerup', fine);
   c.addEventListener('pointercancel', fine);
+}
+function apriDbFirme(){
+  return new Promise((resolve,reject) => {
+    if (!window.indexedDB){ reject(new Error('IndexedDB non è disponibile in questo browser.')); return; }
+    let request;
+    try { request = window.indexedDB.open(FIRME_DB,1); } catch(e){ reject(e); return; }
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(FIRME_STORE)) request.result.createObjectStore(FIRME_STORE,{keyPath:'id'});
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Impossibile aprire l’archivio locale delle firme.'));
+    request.onblocked = () => reject(new Error('L’archivio locale delle firme è occupato da un’altra scheda.'));
+  });
+}
+async function leggiFirmeLocali(){
+  const db = await apriDbFirme();
+  return new Promise((resolve,reject) => {
+    let tx;
+    try {
+      tx = db.transaction(FIRME_STORE,'readonly');
+      const request = tx.objectStore(FIRME_STORE).get('serd');
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error('Impossibile leggere le firme salvate.'));
+      tx.oncomplete = () => db.close();
+      tx.onerror = () => { db.close(); reject(tx.error || new Error('Impossibile leggere le firme salvate.')); };
+      tx.onabort = () => { db.close(); reject(tx.error || new Error('Lettura delle firme salvate annullata.')); };
+    } catch(e){ db.close(); reject(e); }
+  });
+}
+async function scriviFirmeLocali(record){
+  const db = await apriDbFirme();
+  return new Promise((resolve,reject) => {
+    let tx;
+    try {
+      tx = db.transaction(FIRME_STORE,'readwrite');
+      if (record) tx.objectStore(FIRME_STORE).put(record);
+      else tx.objectStore(FIRME_STORE).delete('serd');
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error('Salvataggio delle firme non riuscito.')); };
+      tx.onabort = () => { db.close(); reject(tx.error || new Error('Salvataggio delle firme annullato.')); };
+    } catch(e){ db.close(); reject(e); }
+  });
+}
+async function caricaFirmeLocali(){
+  if (firmeLocaliCaricate) return;
+  if (!caricamentoFirmePromise) caricamentoFirmePromise = (async() => {
+    try {
+      const record = await leggiFirmeLocali();
+      if (record){
+        if (!Array.isArray(record.giornaliere) || record.giornaliere.length > MAX_FIRME || !record.giornaliere.every(x => typeof x === 'string') || (record.footer !== '' && typeof record.footer !== 'string'))
+          throw new Error('I dati salvati non sono validi; carica o disegna nuovamente le firme prima di salvarle.');
+        firmeSerdData = record.giornaliere;
+        firmaFooterData = record.footer || '';
+        firmaPerData.clear();
+        firmeSalvateLocalmente = true;
+      }
+      firmeStorageErrore = '';
+    } catch(e){
+      firmeStorageErrore = e instanceof Error ? e.message : 'errore di lettura non specificato.';
+    } finally {
+      firmeLocaliCaricate = true;
+      aggiornaStatoFirme();
+    }
+  })();
+  await caricamentoFirmePromise;
+}
+async function salvaFirmeLocali(){
+  try {
+    await scriviFirmeLocali({id:'serd',giornaliere:firmeSerdData,footer:firmaFooterData});
+    firmeSalvateLocalmente = true; firmeStorageErrore = '';
+    aggiornaStatoFirme();
+  } catch(e){
+    firmeSalvateLocalmente = false;
+    firmeStorageErrore = e instanceof Error ? e.message : 'errore di scrittura non specificato.';
+    aggiornaStatoFirme();
+    alert('Salvataggio firme non riuscito: ' + firmeStorageErrore);
+  }
 }
 function firmaGiornoHtml(data){
   if (!firmeSerdData.length) return '';
@@ -1968,6 +2074,7 @@ async function caricaFirmeSerd(files){
     }
     if (richiesta !== richiestaFirme) return;
     firmeSerdData = immagini;
+    firmeSalvateLocalmente = false; firmeStorageErrore = '';
     firmaPerData.clear();
     aggiornaStatoFirme();
     anteprima();
@@ -1993,6 +2100,7 @@ function leggiSt(){
     if (dataValida(o.sertInizio)) stp.sertInizio = o.sertInizio;
     const firmaScala = Number.isFinite(o.firmaScala) ? o.firmaScala : o.firmaLarghezza;
     if (Number.isFinite(firmaScala)) stp.firmaScala = clamp(Math.round(firmaScala / 10) * 10, 100, 250);
+    if (Number.isFinite(o.firmaFooterScala)) stp.firmaFooterScala = clamp(Math.round(o.firmaFooterScala / 10) * 10, 100, 250);
     if (!o.sertInizio15){ stp.sertInizio = '2026-12-15'; }   // una tantum: l'inizio ASL è il 15, non il 14
     if (typeof o.mese === 'string' && /^\d{4}-\d{2}$/.test(o.mese)) stp.mese = o.mese;
     ['rimb','note','logo','extra'].forEach(k => { if (typeof o[k] === 'boolean') stp[k] = o[k]; });
@@ -2060,6 +2168,7 @@ const dm = iso => { const d = fromISO(iso); return d.getDate() + ' ' + MESI[d.ge
 function docAsl(){
   const mr = meseRiep(), nGg = new Date(mr.y, mr.m + 1, 0).getDate(), ex = stp.extra, GS = 'DLMMGVS';
   const firmaScale = stp.firmaScala / 100;
+  const footerFirmaScale = stp.firmaFooterScala / 100;
   const footerFirma = firmaFooterData ? '<img class="footer-firma" src="' + esc(firmaFooterData) + '" alt="Firma del lavoratore">' : '';
   const map = new Map(); settimaneSert().forEach(s => s.nel.forEach(g => map.set(g.data, g)));
   let tot = 0, rows = '';
@@ -2082,7 +2191,7 @@ function docAsl(){
     'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #000;height:5.5mm;padding:0 5px;text-align:center;font-size:12px}th{font-weight:400;font-size:11px;height:5.5mm;padding:0 2px}.firma-giorno{position:relative;z-index:1;padding:1px 3px;overflow:visible}.firma-giorno img{position:relative;z-index:2;display:block;width:auto;height:4.7mm;margin:auto;object-fit:contain;transform:scale(' + firmaScale + ');transform-origin:center}' +
     'td.g{text-align:center;font-size:11px;width:10%}td.g i{font-size:8.5px;color:#444;font-style:normal}td.s{font-size:10.5px;width:9%}' +
     '.tt{margin:5px 0 0;text-align:right;font-size:11px}.ft{margin-top:6px;text-align:right;font-size:12.5px;height:13mm}.ft div{display:inline-block;min-width:80mm;text-align:center}' +
-    '.bt{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px}.bt .rg img{height:11mm;display:block}.bt .rg div{border-top:1px solid #000;margin-top:2px;padding-top:1px;font-size:9px;width:62mm}.bt .sn{display:flex;flex-direction:column;align-items:flex-end;gap:1.5mm;width:80mm;overflow:visible}.bt .sn-top{display:flex;align-items:center;justify-content:space-between;gap:4mm;width:100%;min-height:16mm;overflow:visible}.bt .sn-top img.vs{height:16mm;width:auto;display:block}.bt .sn img:not(.vs){height:13mm;display:block}.bt .sn .sn-top img.footer-firma{position:relative;z-index:2;display:block;width:auto;height:4.7mm;max-width:none;transform:scale(' + firmaScale + ');transform-origin:left center}.lollo{text-align:center;font-size:8px;color:#888;margin-top:3px}';
+    '.bt{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px}.bt .rg img{height:11mm;display:block}.bt .rg div{border-top:1px solid #000;margin-top:2px;padding-top:1px;font-size:9px;width:62mm}.bt .sn{display:flex;flex-direction:column;align-items:flex-end;gap:1.5mm;width:80mm;overflow:visible}.bt .sn-top{display:flex;align-items:center;justify-content:space-between;gap:4mm;width:100%;min-height:16mm;overflow:visible}.bt .sn-top img.vs{height:16mm;width:auto;display:block}.bt .sn img:not(.vs){height:13mm;display:block}.bt .sn .sn-top img.footer-firma{position:relative;z-index:2;display:block;width:auto;height:4.7mm;max-width:none;transform:scale(' + footerFirmaScale + ');transform-origin:left center}.lollo{text-align:center;font-size:8px;color:#888;margin-top:3px}';
   return '<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Foglio presenze</title><style>' + css + '</style></head><body>' +
     '<div class="top"><div class="lg"><img src="icone/logo-asl.png" alt="A.S.L. TO4 - Azienda Sanitaria Locale di Ciriè, Chivasso e Ivrea"></div><div class="ind">Sede legale: Via Po, 11 - 10034 CHIVASSO (TO) &nbsp; Tel. +39 011.9176666<br>Sede amministrativa: Via Aldisio, 2 - 10015 IVREA (TO) &nbsp; Tel. +39 0125.4141<br>www.aslto4.piemonte.it<br>P.I./Cod. Fisc. 09736160012</div></div>' +
     '<p class="inv">Da inviare a dsprocatti@aslto4.piemonte.it entro il 5° giorno del mese successivo.</p>' +
@@ -2091,7 +2200,7 @@ function docAsl(){
     '<thead><tr><th rowspan="2"></th><th colspan="2">MATTINO</th><th colspan="2">POMERIGGIO</th>' + (ex ? '<th rowspan="2">PAUSA</th><th rowspan="2">ORE</th>' : '') + '<th rowspan="2">FIRMA</th></tr><tr><th>entrata</th><th>uscita</th><th>entrata</th><th>uscita</th></tr></thead><tbody>' + rows + '</tbody></table>' +
     (ex ? '<p class="tt">Totale ore del mese: <b>' + fmtDur(tot) + '</b></p>' : '') +
     '<div class="ft"><div>Firma Rappresentante Azienda/Tutor aziendale</div></div>' +
-    '<div class="bt"><div class="rg"><img src="icone/logo-regione.png" alt="Regione Piemonte"><div>www.regione.piemonte.it/sanita</div></div><div class="sn"><div class="sn-top">' + footerFirma + '<img class="vs" src="icone/logo-valsangone.png" alt="Ass. ValSangone Turismo"></div><img src="icone/logo-sanita.png" alt="una sanità in salute fa bene a tutti"></div></div><div class="lollo">by Lollo ®2026</div></body></html>';
+    '<div class="bt"><div class="rg"><img src="icone/logo-regione.png" alt="Regione Piemonte"><div>www.regione.piemonte.it/sanita</div></div><div class="sn"><div class="sn-top"><img class="vs" src="icone/logo-valsangone.png" alt="Ass. ValSangone Turismo">' + footerFirma + '</div><img src="icone/logo-sanita.png" alt="una sanità in salute fa bene a tutti"></div></div><div class="lollo">by Lollo ®2026</div></body></html>';
 }
 function docStampa(){
   const h = docStampaBase().replace('<head>', '<head><base href="' + esc(new URL('.', document.baseURI).href) + '">');
@@ -2233,16 +2342,18 @@ function anteprima(){
   };
   f.srcdoc = docStampa();
 }
-function apriStampa(){
+async function apriStampa(){
   if (!serve()) return;
+  await caricaFirmeLocali();
   firmaPerData.clear();
   if (!stp.mese){ const m = meseRiep(); stp.mese = m.y + '-' + pad(m.m + 1); }
   $('pMese').value = stp.mese; $('pNome').value = stp.nome; $('pSert').value = stp.sertOre; $('pSertM').value = stp.sertMax; $('pSertI').value = stp.sertInizio; $('pDest').value = stp.dest;
   $('pFirmeScale').value = String(stp.firmaScala); $('pFirmeScaleValue').textContent = stp.firmaScala.toLocaleString('it-IT',{maximumFractionDigits:0}) + '%';
+  $('pFirmaFooterScale').value = String(stp.firmaFooterScala); $('pFirmaFooterScaleValue').textContent = stp.firmaFooterScala.toLocaleString('it-IT',{maximumFractionDigits:0}) + '%';
   $('pLay').value = stp.lay; $('pStile').value = stp.stile; $('pPer').value = stp.per;
   $('pExtra').checked = stp.extra; $('pRimb').checked = stp.rimb; $('pNote').checked = stp.note; $('pLogo').checked = stp.logo;
   $('dlgStampa').showModal();
-  requestAnimationFrame(ridimensionaFirmaCanvas);
+  requestAnimationFrame(() => Object.values(firmaPads).forEach(ridimensionaFirmaPad));
   setTimeout(anteprima, 30);
 }
 function stampaOra(){
@@ -2412,12 +2523,25 @@ function bindUi(){
     $('pFirmeScaleValue').textContent = stp.firmaScala.toLocaleString('it-IT',{maximumFractionDigits:0}) + '%';
     salvaSt(); anteprima();
   };
-  agganciaFirmaCanvas();
-  $('pFirmaUndo').onclick = () => {
-    firmaTratti.pop(); firmaTrattoAttivo = null; disegnaFirmaCanvas();
+  $('pFirmaFooterScale').oninput = () => {
+    const v = Number($('pFirmaFooterScale').value);
+    if (!Number.isFinite(v)) return;
+    stp.firmaFooterScala = clamp(Math.round(v / 10) * 10, 100, 250);
+    $('pFirmaFooterScaleValue').textContent = stp.firmaFooterScala.toLocaleString('it-IT',{maximumFractionDigits:0}) + '%';
+    salvaSt(); anteprima();
   };
-  $('pFirmaErase').onclick = () => {
-    firmaTratti = []; firmaTrattoAttivo = null; disegnaFirmaCanvas();
+  Object.values(firmaPads).forEach(agganciaFirmaPad);
+  $('pFirmaDailyUndo').onclick = () => {
+    const pad = firmaPads.giornaliere; pad.tratti.pop(); pad.trattoAttivo = null; disegnaFirmaPad(pad);
+  };
+  $('pFirmaDailyErase').onclick = () => {
+    const pad = firmaPads.giornaliere; pad.tratti = []; pad.trattoAttivo = null; disegnaFirmaPad(pad);
+  };
+  $('pFirmaFooterUndo').onclick = () => {
+    const pad = firmaPads.footer; pad.tratti.pop(); pad.trattoAttivo = null; disegnaFirmaPad(pad);
+  };
+  $('pFirmaFooterErase').onclick = () => {
+    const pad = firmaPads.footer; pad.tratti = []; pad.trattoAttivo = null; disegnaFirmaPad(pad);
   };
   $('pFirmaDaily').onclick = () => {
     if (firmeSerdData.length >= MAX_FIRME){
@@ -2425,7 +2549,10 @@ function bindUi(){
       return;
     }
     try {
-      firmeSerdData.push(catturaFirmaDisegnata());
+      firmeSerdData.push(catturaFirmaDisegnata(firmaPads.giornaliere));
+      firmaPads.giornaliere.tratti = []; firmaPads.giornaliere.trattoAttivo = null;
+      disegnaFirmaPad(firmaPads.giornaliere);
+      firmeSalvateLocalmente = false; firmeStorageErrore = '';
       firmaPerData.clear();
       aggiornaStatoFirme();
       anteprima();
@@ -2433,18 +2560,29 @@ function bindUi(){
   };
   $('pFirmaFooter').onclick = () => {
     try {
-      firmaFooterData = catturaFirmaDisegnata();
+      firmaFooterData = catturaFirmaDisegnata(firmaPads.footer);
+      firmaPads.footer.tratti = []; firmaPads.footer.trattoAttivo = null;
+      disegnaFirmaPad(firmaPads.footer);
+      firmeSalvateLocalmente = false; firmeStorageErrore = '';
       aggiornaStatoFirme();
       anteprima();
     } catch(e){ alert(e instanceof Error ? e.message : 'Impossibile acquisire la firma.'); }
   };
-  $('pFirmeClear').onclick = () => {
+  $('pFirmeSave').onclick = salvaFirmeLocali;
+  $('pFirmeClear').onclick = async () => {
+    if (!window.confirm('Rimuovere le firme dalla sessione e da questo dispositivo?')) return;
     richiestaFirme++;
     firmeSerdData = [];
     firmaFooterData = '';
     firmaPerData.clear();
     $('pFirme').value = '';
-    firmaTratti = []; firmaTrattoAttivo = null; disegnaFirmaCanvas();
+    Object.values(firmaPads).forEach(pad => { pad.tratti = []; pad.trattoAttivo = null; disegnaFirmaPad(pad); });
+    firmeSalvateLocalmente = false; firmeStorageErrore = '';
+    try { await scriviFirmeLocali(null); }
+    catch(e){
+      firmeStorageErrore = e instanceof Error ? e.message : 'errore di rimozione non specificato.';
+      alert('Le firme sono state rimosse dalla sessione, ma non dall’archivio locale: ' + firmeStorageErrore);
+    }
     aggiornaStatoFirme();
     anteprima();
   };
