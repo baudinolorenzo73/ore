@@ -229,6 +229,8 @@ tr.flash{animation:pulsa .8s ease-out 3}
 dialog.sheet.wide{max-width:940px;max-height:94vh}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
 .pgrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+#pFirmeControls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;align-items:end}
+#pFirmeWidth{min-height:32px;padding:0;border:0;background:transparent;accent-color:var(--accent);cursor:pointer}
 #pWrap{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#cbd5e1;max-height:56vh;overflow:auto;padding:8px}
 #pBox{position:relative;margin:0 auto}
 #pFrame{position:absolute;left:0;top:0;border:0;background:#fff;transform-origin:0 0;box-shadow:0 2px 10px rgba(0,0,0,.3)}
@@ -508,6 +510,18 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55)}
       <label id="pSertL" hidden>Ore a settimana (SerD)<input type="number" id="pSert" min="1" max="60" step="0.5" inputmode="decimal"></label>
       <label id="pSertIL" hidden>Inizio tirocinio (SerD)<input type="date" id="pSertI"></label>
       <label id="pSertML" hidden>Max ore al giorno (SerD)<input type="number" id="pSertM" min="1" max="16" step="0.5" inputmode="decimal"></label>
+      <div id="pFirmeBox" class="full" hidden>
+        <div id="pFirmeControls">
+          <label class="field" for="pFirme">Firme giornaliere — solo su questo dispositivo
+            <input type="file" id="pFirme" accept="image/png,image/jpeg,image/webp" multiple>
+          </label>
+          <label class="field" for="pFirmeWidth"><span>Larghezza firme: <output id="pFirmeWidthValue">150%</output></span>
+            <input type="range" id="pFirmeWidth" min="100" max="200" step="10" value="150" aria-describedby="pFirmeWidthValue">
+          </label>
+        </div>
+        <div class="exp"><small id="pFirmeInfo" class="nota" role="status" aria-live="polite">Per ogni giorno lavorato verrà scelta una firma casuale. Seleziona fino a 30 immagini PNG, JPG o WebP; non vengono inviate né salvate.</small>
+          <button type="button" id="pFirmeClear" hidden>Rimuovi firme</button></div>
+      </div>
     </div>
     <label class="chk"><input type="checkbox" id="pRimb"><span>Mostra il rimborso (€)</span></label>
     <label class="chk"><input type="checkbox" id="pNote"><span>Mostra le note</span></label>
@@ -573,6 +587,11 @@ const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
 const pad = n => String(n).padStart(2,'0');
 const toISO = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const fromISO = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); };
+const dataValida = s => {
+  if (typeof s !== 'string' || !RE_DATA.test(s)) return false;
+  const [y,m,g] = s.split('-').map(Number), d = new Date(y, m-1, g);
+  return d.getFullYear() === y && d.getMonth() === m-1 && d.getDate() === g;
+};
 const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
 const mondayOf = d => { const x = new Date(d); const w = x.getDay(); return addDays(x, w===0 ? -6 : 1-w); };
 const toMin = t => { const p = String(t||'0:0').split(':'); return (+p[0]||0)*60 + (+p[1]||0); };
@@ -697,12 +716,11 @@ function ripeti(){ if (!futuro.length) return; storia.push(fotografia()); ripris
 
 /* ---------- VALIDAZIONE (dati da disco o da file importato) ---------- */
 function pulisciGiorni(arr){
-  if (!Array.isArray(arr) || arr.length % 7 !== 0) return null;
+  if (!Array.isArray(arr)) return null;
   const out = [];
   for (const g of arr){
-    if (!g || typeof g.data !== 'string' || !RE_DATA.test(g.data)) return null;
+    if (!g || !dataValida(g.data)) return null;
     const d = fromISO(g.data);
-    if (isNaN(d)) return null;
     const dow = d.getDay();
     out.push({
       data: g.data, dow, pos:(dow+6)%7,
@@ -723,19 +741,19 @@ function pulisciGiorni(arr){
 }
 function pulisciImpostazioni(s){
   const d = defaultSettings();
-  s = Object.assign(d, s && typeof s === 'object' ? s : {});
+  s = Object.assign({}, d, s && typeof s === 'object' ? s : {});
   s.oreSettimanali = clamp(+s.oreSettimanali || d.oreSettimanali, 1, 60);
   s.settimane = clamp(Math.round(+s.settimane) || d.settimane, 1, 52);
   s.pausaMin = clamp(+s.pausaMin || 0, 0, 240);
   s.minGiorno = clamp(+s.minGiorno || d.minGiorno, 0.5, 12);
   s.maxGiorno = clamp(+s.maxGiorno || d.maxGiorno, 1, 16);
   s.granularita = [15,30,60].includes(+s.granularita) ? +s.granularita : 30;
-  if (!RE_DATA.test(s.dataInizio) || isNaN(fromISO(s.dataInizio))) s.dataInizio = d.dataInizio;
+  if (!dataValida(s.dataInizio)) s.dataInizio = d.dataInizio;
   if (!RE_ORA.test(s.oraInizio)) s.oraInizio = d.oraInizio;
   if (!RE_ORA.test(s.oraPausa)) s.oraPausa = d.oraPausa;
   s.riposo = Array.isArray(s.riposo) ? s.riposo.map(Number).filter(v => v>=0 && v<=6) : [];
   s.festivi = Array.isArray(s.festivi)
-    ? s.festivi.filter(f => f && RE_DATA.test(f.data)).map(f => ({data:f.data, nome:String(f.nome||'Festivo').slice(0,60), lavorabile:!!f.lavorabile}))
+    ? s.festivi.filter(f => f && dataValida(f.data)).map(f => ({data:f.data, nome:String(f.nome||'Festivo').slice(0,60), lavorabile:!!f.lavorabile}))
     : d.festivi;
   s.recupero = !!s.recupero;
   s.creditoOre = clamp(+s.creditoOre || 0, 0, 500);
@@ -878,6 +896,7 @@ function estendiOrario(){
   if (!state.giorni.length){ alert('Prima genera un orario.'); return; }
   const fine = $('eFine').value, tieni = $('eTieni').value;
   if (!fine || !tieni || fine <= tieni){ toast('Controlla le date'); return; }
+  if (fromISO(tieni).getDay() !== 0){ toast('La data «tieni» deve essere una domenica, per conservare settimane intere'); return; }
   if (!confirm('Estendo l\'orario fino al ' + itData(fine) + '.\nI giorni fino al ' + itData(tieni) + ' restano come sono; dopo genero quelli nuovi (con i festivi 2027).\nPrima salvo una copia di sicurezza.')) return;
   salvaCopia(); snap();
   const s = readSettings();
@@ -1140,8 +1159,10 @@ function parseFestivi(txt){
     if (!line) return;
     const m = line.match(/^(\*)?\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*(.*)$/);
     if (!m) return;
+    const data = m[2] + '-' + pad(+m[3]) + '-' + pad(+m[4]);
+    if (!dataValida(data)) return;
     out.push({
-      data: m[2] + '-' + pad(+m[3]) + '-' + pad(+m[4]),
+      data,
       nome: m[5].trim() || 'Festivo',
       lavorabile: !!m[1]
     });
@@ -1718,8 +1739,46 @@ function spostaMese(dm){
 
 /* ---------- STAMPA ed EXCEL ---------- */
 const LS_ST = 'pianificatore_orario_stampa';
-const ST_DEF = { lay:'asl', stile:'colore', per:'prec', rimb:true, note:true, logo:true, nome:'Lorenzo Baudino', dest:'SerD', mese:'', sertOre:25, sertMax:8, sertInizio:'2026-12-15', extra:false };
+const ST_DEF = { lay:'asl', stile:'colore', per:'prec', rimb:true, note:true, logo:true, nome:'Lorenzo Baudino', dest:'SerD', mese:'', sertOre:25, sertMax:8, sertInizio:'2026-12-15', firmaLarghezza:150, extra:false };
 const stp = Object.assign({}, ST_DEF);
+let firmeSerdData = [], firmaPerData = new Map(), richiestaFirme = 0;
+function firmaGiornoHtml(data){
+  if (!firmeSerdData.length) return '';
+  if (!firmaPerData.has(data)) firmaPerData.set(data, Math.floor(Math.random() * firmeSerdData.length));
+  return '<img src="' + esc(firmeSerdData[firmaPerData.get(data)]) + '" alt="Firma lavoratore">';
+}
+function leggiFirma(file){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(r.error || new Error('Lettura immagine non riuscita'));
+    r.readAsDataURL(file);
+  });
+}
+async function caricaFirmeSerd(files){
+  const richiesta = ++richiestaFirme, selezionati = Array.from(files || []);
+  if (selezionati.length > 30 || selezionati.some(f =>
+      (f.type && !/^image\/(png|jpeg|webp)$/i.test(f.type)) || !/\.(png|jpe?g|webp)$/i.test(f.name))){
+    $('pFirme').value = '';
+    alert('Seleziona al massimo 30 immagini PNG, JPG o WebP.');
+    return;
+  }
+  try {
+    const immagini = await Promise.all(selezionati.map(leggiFirma));
+    if (richiesta !== richiestaFirme) return;
+    firmeSerdData = immagini;
+    firmaPerData.clear();
+    $('pFirmeInfo').textContent = immagini.length
+      ? immagini.length + ' firme caricate in memoria per questa sessione.'
+      : 'Nessuna firma caricata.';
+    $('pFirmeClear').hidden = !immagini.length;
+    anteprima();
+  } catch(e){
+    if (richiesta !== richiestaFirme) return;
+    $('pFirme').value = '';
+    alert('Non riesco a leggere una o più immagini. Riprova con file PNG, JPG o WebP.');
+  }
+}
 function leggiSt(){
   try {
     const o = JSON.parse(localStorage.getItem(LS_ST));
@@ -1731,7 +1790,8 @@ function leggiSt(){
     if (/^ser\.?t$/i.test(stp.dest.trim())) stp.dest = 'SerD';
     if (typeof o.sertOre === 'number' && o.sertOre >= 1 && o.sertOre <= 60) stp.sertOre = o.sertOre;
     if (typeof o.sertMax === 'number' && o.sertMax >= 1 && o.sertMax <= 16) stp.sertMax = o.sertMax;
-    if (typeof o.sertInizio === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.sertInizio)) stp.sertInizio = o.sertInizio;
+    if (dataValida(o.sertInizio)) stp.sertInizio = o.sertInizio;
+    if (Number.isFinite(o.firmaLarghezza)) stp.firmaLarghezza = clamp(Math.round(o.firmaLarghezza / 10) * 10, 100, 200);
     if (!o.sertInizio15){ stp.sertInizio = '2026-12-15'; }   // una tantum: l'inizio ASL è il 15, non il 14
     if (typeof o.mese === 'string' && /^\d{4}-\d{2}$/.test(o.mese)) stp.mese = o.mese;
     ['rimb','note','logo','extra'].forEach(k => { if (typeof o[k] === 'boolean') stp[k] = o[k]; });
@@ -1754,10 +1814,15 @@ function giorniStampa(){
 function pianoSettimanaSert(week){
   const st = state.settings, lim = Math.round(stp.sertOre * 60), maxMin = Math.round(stp.sertMax * 60);
   const step = (lim % 60 === 0 && maxMin % 60 === 0) ? 60 : (st.granularita || 30);   // ore piene (:00) quando i conti tornano
-  const copia = week.map(g => ({ data:g.data, dow:g.dow, pos:g.pos, festivo:g.festivo, nota:g.nota || '', tipo:'riposo', inizio:st.oraInizio, fine:st.oraInizio, pausa: g.noPausa ? 0 : st.pausaMin }));
-  const festVero = d => d.festivo && !/chiusura|vigilia/i.test(d.festivo);   // il 24 dicembre non è festivo in Italia
-  const elig = copia.filter(d => d.dow !== 0 && !festVero(d) && (!stp.sertInizio || d.data >= stp.sertInizio));   // niente giorni prima dell'inizio tirocinio
   const orig = new Map(week.map(g => [g.data, g]));
+  const copia = week.map(g => ({
+    data:g.data, dow:g.dow, pos:g.pos, festivo:g.festivo, nota:g.nota || '',
+    tipo:'riposo', inizio:st.oraInizio, fine:st.oraInizio,
+    pausa:g.tipo === 'lavoro' ? (g.noPausa ? 0 : g.pausa) : st.pausaMin,
+    pausaOra:g.tipo === 'lavoro' ? g.pausaOra || '' : ''
+  }));
+  const festVero = d => d.festivo && !d.data.endsWith('-12-24');
+  const elig = copia.filter(d => d.dow !== 0 && !festVero(d) && (!stp.sertInizio || d.data >= stp.sertInizio));   // niente giorni prima dell'inizio tirocinio
   const gia = elig.filter(d => orig.get(d.data).tipo === 'lavoro' && oreGiorno(orig.get(d.data)) > 0).sort((x,y) => x.pos - y.pos);
   const altri = elig.filter(d => !gia.includes(d) && d.dow !== 6).sort((x,y) => x.pos - y.pos);
   const sab = elig.filter(d => !gia.includes(d) && d.dow === 6);
@@ -1768,6 +1833,7 @@ function pianoSettimanaSert(week){
   scelti.forEach((d,i) => {
     if (ore[i] <= 0) return;
     d.tipo = 'lavoro';
+    d.pausa = ore[i] <= 240 ? 0 : d.pausa;
     const a = toMin(st.oraInizio);
     d.inizio = toTime(a); d.fine = toTime(a + ore[i] + d.pausa);
   });
@@ -1792,6 +1858,7 @@ function settimaneDi(gg){
 const dm = iso => { const d = fromISO(iso); return d.getDate() + ' ' + MESI[d.getMonth()]; };
 function docAsl(){
   const mr = meseRiep(), nGg = new Date(mr.y, mr.m + 1, 0).getDate(), ex = stp.extra, GS = 'DLMMGVS';
+  const firmaScale = stp.firmaLarghezza / 100;
   const map = new Map(); settimaneSert().forEach(s => s.nel.forEach(g => map.set(g.data, g)));
   let tot = 0, rows = '';
   for (let d = 1; d <= 31; d++){
@@ -1804,13 +1871,13 @@ function docAsl(){
       else { m1 = g.inizio; m2 = g.fine; }
     }
     rows += '<tr><td class="g">' + d + (ex && dow >= 0 ? ' <i>' + GS[dow] + '</i>' : '') + '</td><td>' + m1 + '</td><td>' + m2 + '</td><td>' + p1 + '</td><td>' + p2 + '</td>' +
-      (ex ? '<td class="s">' + (ore ? g.pausa + '′' : '') + '</td><td class="s">' + (ore ? fmtDur(ore) : '') + '</td>' : '') + '<td></td></tr>';
+      (ex ? '<td class="s">' + (ore ? g.pausa + '′' : '') + '</td><td class="s">' + (ore ? fmtDur(ore) : '') + '</td>' : '') + '<td class="firma-giorno">' + (ore ? firmaGiornoHtml(g.data) : '') + '</td></tr>';
   }
   const css = '@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{margin:0;font:12px/1.3 Arial,Helvetica,sans-serif;color:#000}@media screen{body{padding:8mm}}' +
     '.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #000;padding-bottom:5px}.top .lg{display:flex;align-items:center;gap:12px}.top .lg img{height:15mm}.top h1{margin:0;font-size:26px;letter-spacing:.5px}.top .az{font-size:11px;font-style:italic;color:#333}' +
     '.top .ind{text-align:right;font-size:9.5px;font-style:italic;line-height:1.5}.inv{margin:7px 0 6px;font-size:12.5px}' +
     '.id{display:flex;gap:14px;font-size:12px;margin-bottom:4px}.id span{flex:1;border-bottom:1px solid #000;padding:0 4px 1px;min-height:17px}.id .l{flex:none;border:0;padding:0}.id u{text-decoration:underline}' +
-    'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #000;height:5.5mm;padding:0 5px;text-align:center;font-size:12px}th{font-weight:400;font-size:11px;height:5.5mm;padding:0 2px}' +
+    'table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #000;height:5.5mm;padding:0 5px;text-align:center;font-size:12px}th{font-weight:400;font-size:11px;height:5.5mm;padding:0 2px}.firma-giorno{padding:1px 3px}.firma-giorno img{display:block;width:auto;height:4.7mm;max-width:' + (96 / firmaScale) + '%;margin:auto;object-fit:contain;transform:scaleX(' + firmaScale + ');transform-origin:center}' +
     'td.g{text-align:center;font-size:11px;width:10%}td.g i{font-size:8.5px;color:#444;font-style:normal}td.s{font-size:10.5px;width:9%}' +
     '.tt{margin:5px 0 0;text-align:right;font-size:11px}.ft{margin-top:6px;text-align:right;font-size:12.5px;height:13mm}.ft div{display:inline-block;min-width:80mm;text-align:center}' +
     '.bt{display:flex;justify-content:space-between;align-items:flex-end;margin-top:4px}.bt .rg img{height:11mm;display:block}.bt .rg div{border-top:1px solid #000;margin-top:2px;padding-top:1px;font-size:9px;width:62mm}.bt .sn{display:flex;flex-direction:column;align-items:flex-end;gap:1.5mm;width:80mm}.bt .sn img.vs{align-self:center}.bt .sn img{height:13mm;display:block}.bt .sn img.vs{height:16mm}.lollo{text-align:center;font-size:8px;color:#888;margin-top:3px}';
@@ -1825,7 +1892,7 @@ function docAsl(){
     '<div class="bt"><div class="rg"><img src="icone/logo-regione.png" alt="Regione Piemonte"><div>www.regione.piemonte.it/sanita</div></div><div class="sn"><img class="vs" src="icone/logo-valsangone.png" alt="Ass. ValSangone Turismo"><img src="icone/logo-sanita.png" alt="una sanità in salute fa bene a tutti"></div></div><div class="lollo">by Lollo ®2026</div></body></html>';
 }
 function docStampa(){
-  const h = docStampaBase();
+  const h = docStampaBase().replace('<head>', '<head><base href="' + esc(new URL('.', document.baseURI).href) + '">');
   return stp.stile === 'bn' ? h.replace('</style>', 'html{filter:grayscale(1)}</style>') : h;
 }
 function docStampaBase(){
@@ -1939,6 +2006,7 @@ function docStampaBase(){
 function campiStampa(){
   $('pMeseL').hidden = stp.per !== 'scelto';
   const r = stp.lay === 'riepilogo' || stp.lay === 'asl';
+  $('pFirmeBox').hidden = stp.lay !== 'asl';
   $('pExtraL').hidden = stp.lay !== 'asl';
   $('pNomeL').hidden = !r; $('pDestL').hidden = stp.lay !== 'riepilogo'; $('pSertL').hidden = !r; $('pSertML').hidden = !r; $('pSertIL').hidden = !r;
   const av = $('pAvv'); av.hidden = !r;
@@ -1965,8 +2033,10 @@ function anteprima(){
 }
 function apriStampa(){
   if (!serve()) return;
+  firmaPerData.clear();
   if (!stp.mese){ const m = meseRiep(); stp.mese = m.y + '-' + pad(m.m + 1); }
   $('pMese').value = stp.mese; $('pNome').value = stp.nome; $('pSert').value = stp.sertOre; $('pSertM').value = stp.sertMax; $('pSertI').value = stp.sertInizio; $('pDest').value = stp.dest;
+  $('pFirmeWidth').value = String(stp.firmaLarghezza); $('pFirmeWidthValue').textContent = stp.firmaLarghezza.toLocaleString('it-IT',{maximumFractionDigits:0}) + '%';
   $('pLay').value = stp.lay; $('pStile').value = stp.stile; $('pPer').value = stp.per;
   $('pExtra').checked = stp.extra; $('pRimb').checked = stp.rimb; $('pNote').checked = stp.note; $('pLogo').checked = stp.logo;
   $('dlgStampa').showModal();
@@ -2121,7 +2191,7 @@ function bindUi(){
   $('pLay').onchange = () => { stp.lay = $('pLay').value; if ((stp.lay === 'riepilogo' || stp.lay === 'asl') && stp.per === 'tutto'){ stp.per = 'prec'; $('pPer').value = 'prec'; } salvaSt(); anteprima(); };
   $('pMese').onchange = () => { stp.mese = $('pMese').value; salvaSt(); anteprima(); };
   $('pSert').oninput = () => { const v = parseFloat(String($('pSert').value).replace(',', '.')); if (isFinite(v) && v >= 1 && v <= 60){ stp.sertOre = v; salvaSt(); anteprima(); } };
-  $('pSertI').onchange = () => { if (/^\d{4}-\d{2}-\d{2}$/.test($('pSertI').value)){ stp.sertInizio = $('pSertI').value; salvaSt(); anteprima(); } };
+  $('pSertI').onchange = () => { if (dataValida($('pSertI').value)){ stp.sertInizio = $('pSertI').value; salvaSt(); anteprima(); } };
   $('pSertM').oninput = () => { const v = parseFloat(String($('pSertM').value).replace(',', '.')); if (isFinite(v) && v >= 1 && v <= 16){ stp.sertMax = v; salvaSt(); anteprima(); } };
   $('pNome').oninput = () => { stp.nome = $('pNome').value; salvaSt(); anteprima(); };
   $('pDest').oninput = () => { stp.dest = $('pDest').value; salvaSt(); anteprima(); };
@@ -2131,6 +2201,23 @@ function bindUi(){
   $('pNote').onchange = () => { stp.note = $('pNote').checked; salvaSt(); anteprima(); };
   $('pExtra').onchange = () => { stp.extra = $('pExtra').checked; salvaSt(); anteprima(); };
   $('pLogo').onchange = () => { stp.logo = $('pLogo').checked; salvaSt(); anteprima(); };
+  $('pFirme').onchange = () => caricaFirmeSerd($('pFirme').files);
+  $('pFirmeWidth').oninput = () => {
+    const v = Number($('pFirmeWidth').value);
+    if (!Number.isFinite(v)) return;
+    stp.firmaLarghezza = clamp(Math.round(v / 10) * 10, 100, 200);
+    $('pFirmeWidthValue').textContent = stp.firmaLarghezza.toLocaleString('it-IT',{maximumFractionDigits:0}) + '%';
+    salvaSt(); anteprima();
+  };
+  $('pFirmeClear').onclick = () => {
+    richiestaFirme++;
+    firmeSerdData = [];
+    firmaPerData.clear();
+    $('pFirme').value = '';
+    $('pFirmeInfo').textContent = 'Nessuna firma caricata.';
+    $('pFirmeClear').hidden = true;
+    anteprima();
+  };
   $('pStampa').onclick = stampaOra;
   $('pXlsx').onclick = esportaXlsx;
   $('hEsporta').onclick = () => vaiModifica(null, 'cardEsporta');
